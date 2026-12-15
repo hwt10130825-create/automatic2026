@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>자동화설비기능사 필기 연습 퀴즈</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* 부드러운 화면 전환 애니메이션 */
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 터치 버튼 눌림 효과 */
+    .tap-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-200/80">
+  <!-- 모바일 앱 컨테이너 (최대 너비 480px로 스마트폰에 최적화, PC에서도 앱처럼 깔끔하게 중앙 정렬) -->
+  <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-slate-50 shadow-2xl flex flex-col relative overflow-x-hidden">
+
+    <!-- 상단 토스트 알림 배너 (alert 대체) -->
+    <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] bg-slate-900/95 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-center transition-all">
+      알림 메시지
+    </div>
+
+    <!-- ==================== 0. 개인식별부호 시작 화면 ==================== -->
+    <section id="screen-auth" class="flex-1 flex flex-col justify-between p-5 pb-8 fade-in">
+      <div>
+        <!-- 상단 타이틀 히어로 카드 -->
+        <header class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-600 text-white rounded-3xl p-6 shadow-lg mb-5">
+          <div class="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold mb-3">
+            <span>🎓 고2 맞춤형</span>
+            <span>·</span>
+            <span>기출 빈출순 400제</span>
+          </div>
+          <h1 class="text-2xl font-black leading-snug tracking-tight">
+            자동화설비기능사<br />필기 연습 퀴즈
+          </h1>
+          <p class="text-indigo-100 text-sm mt-2 font-medium leading-relaxed">
+            개인식별부호로 풀이 기록과 오답을 저장하고,<br />틀린 문제만 모아서 다시 풀어보세요!
+          </p>
+        </header>
+
+        <!-- 최근 사용한 식별부호 빠른 접속 (기록이 있을 때만 표시) -->
+        <div id="recent-codes-box" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-4 mb-4">
+          <div class="text-xs font-extrabold text-indigo-800 mb-2.5 flex items-center gap-1.5">
+            <span>⚡</span>
+            <span>이 휴대폰에 저장된 내 식별부호 (눌러서 바로 시작)</span>
+          </div>
+          <div id="recent-codes-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 카드 1: 새 개인식별부호 발급 -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 mb-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-base font-extrabold text-slate-900">처음 오셨나요?</span>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">1초 발급</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3.5 leading-relaxed">
+            회원가입 없이 나만의 6자리 식별부호를 발급받아 오답을 자동 저장할 수 있습니다.
+          </p>
+          <button id="btn-issue-code" type="button" class="tap-btn w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+            <span>✨ 새 개인식별부호 발급받기</span>
+          </button>
+
+          <!-- 발급 완료 시 보여지는 부호 카드 -->
+          <div id="issued-code-box" class="hidden mt-4 bg-slate-900 text-white rounded-2xl p-4 text-center">
+            <div class="text-xs text-slate-300 font-bold mb-1">나의 개인식별부호 (꼭 기억해 두세요!)</div>
+            <div class="flex items-center justify-center gap-3 my-2">
+              <span id="issued-code-display" class="text-3xl font-black tracking-[0.22em] text-amber-300">------</span>
+              <button id="btn-copy-issued" type="button" class="tap-btn bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
+                📋 복사
+              </button>
+            </div>
+            <button id="btn-start-with-issued" type="button" class="tap-btn w-full mt-2 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-base rounded-xl shadow transition">
+              이 부호로 퀴즈 시작하기 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 카드 2: 기존 개인식별부호 입력 -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+          <div class="text-base font-extrabold text-slate-900 mb-1">기존 식별부호가 있나요?</div>
+          <p class="text-xs text-slate-500 mb-3">
+            발급받았던 6자리 부호를 입력하면 이전 풀이 기록과 오답노트가 열립니다.
+          </p>
+          <div class="flex gap-2">
+            <input
+              id="input-student-code"
+              type="text"
+              maxlength="8"
+              placeholder="예: K7M9P2"
+              autocomplete="off"
+              class="flex-1 min-w-0 bg-slate-100 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-lg font-black tracking-widest uppercase text-slate-900 outline-none"
+            />
+            <button id="btn-login-code" type="button" class="tap-btn shrink-0 px-5 py-3 bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-base rounded-2xl transition">
+              불러오기
+            </button>
+          </div>
+          <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-600 mt-2.5"></p>
+        </div>
+      </div>
+
+      <footer class="mt-6 text-center text-xs text-slate-400 font-medium leading-relaxed">
+        서버·로그인·DB 없이 휴대폰 브라우저에 안전하게 저장됩니다.<br />
+        (혼동 방지를 위해 숫자 0·1과 영문 O·I는 제외됩니다)
+      </footer>
+    </section>
+
+    <!-- ==================== 1. 홈(과목 선택) 화면 ==================== -->
+    <main id="screen-home" class="hidden flex-1 flex flex-col p-5 pb-8 fade-in">
+      <!-- 상단 식별부호 & 오답노트 통합 바 -->
+      <header class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 mb-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-500">내 식별부호</span>
+            <span id="home-student-code" class="text-base font-black tracking-widest text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl">------</span>
+            <button id="btn-copy-home-code" type="button" class="tap-btn text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-xl">
+              복사
+            </button>
+          </div>
+          <button id="btn-switch-code" type="button" class="tap-btn text-xs font-bold text-slate-500 hover:text-slate-800 underline">
+            부호 변경
+          </button>
+        </div>
+
+        <!-- 학습 진행 요약 + 오답노트 버튼 -->
+        <div class="pt-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-500">누적 풀이 현황</div>
+            <div id="home-solved-summary" class="text-sm font-extrabold text-slate-800 mt-0.5">0 / 400문항 완료</div>
+          </div>
+          <button id="btn-open-wrongbook" type="button" class="tap-btn flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-200 px-3.5 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm transition">
+            <span>📕 오답노트</span>
+            <span id="home-wrong-count-badge" class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 한 번에 풀 문항 수 선택 카드 -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 mb-4">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span class="text-sm font-extrabold text-slate-800">한 번에 풀 문제 수</span>
+          <span class="text-xs font-bold text-indigo-600">빈출 순서대로 출제</span>
+        </div>
+        <div id="mode-selector" class="grid grid-cols-5 gap-1.5">
+          <button type="button" data-count="5" class="mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">5문제</button>
+          <button type="button" data-count="10" class="mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">10문제</button>
+          <button type="button" data-count="20" class="mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">20문제</button>
+          <button type="button" data-count="50" class="mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">50문제</button>
+          <button type="button" data-count="100" class="mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition">100문제</button>
+        </div>
+      </section>
+
+      <!-- 과목별 카테고리 목록 (4과목 × 100문제 = 400문제) -->
+      <div class="flex items-center justify-between px-1 mb-2.5">
+        <h2 class="text-base font-extrabold text-slate-800">과목별 카테고리 선택</h2>
+        <span class="text-xs font-bold text-slate-400">과목당 100문제 수록</span>
+      </div>
+      <div id="category-list" class="flex flex-col gap-3.5"></div>
+    </main>
+
+    <!-- ==================== 2. 퀴즈 풀이 화면 ==================== -->
+    <section id="screen-quiz" class="hidden flex-1 flex flex-col p-5 pb-28 fade-in">
+      <!-- 상단 내비게이션 & 진행률 -->
+      <header class="mb-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <button id="btn-back-home" type="button" class="tap-btn text-xs font-extrabold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-xs">
+            ← 홈으로
+          </button>
+          <span id="quiz-category-badge" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-full truncate">
+            과목명
+          </span>
+          <button id="btn-finish-early" type="button" class="tap-btn text-xs font-extrabold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-xl">
+            결과보기
+          </button>
+        </div>
+
+        <!-- 진행 게이지 바 -->
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-500 mb-1.5 px-0.5">
+          <span id="quiz-progress-text">1 / 5 문제</span>
+          <span id="quiz-rank-text" class="text-indigo-600">빈출 순위 1번</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </header>
+
+      <!-- 문제 카드 -->
+      <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 mb-4">
+        <div class="flex flex-wrap items-center gap-1.5 mb-3">
+          <span id="question-num-badge" class="bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-lg">
+            Q1
+          </span>
+          <span id="question-freq-badge" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">
+            ★★★★★ 최다 빈출
+          </span>
+          <span id="question-source" class="text-xs font-bold text-slate-400 ml-auto">
+            핵심 기출
+          </span>
+        </div>
+        <h2 id="question-text" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed">
+          문제가 여기에 표시됩니다.
+        </h2>
+      </article>
+
+      <!-- 4지선다 보기 버튼 영역 -->
+      <div id="choices-container" class="flex flex-col gap-3 mb-4"></div>
+
+      <!-- 선택 즉시 나타나는 정답 및 해설 카드 -->
+      <div id="explanation-box" class="hidden rounded-3xl p-5 border-2 shadow-sm fade-in">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span id="feedback-icon" class="text-2xl">⭕</span>
+          <span id="feedback-title" class="text-lg font-black">정답입니다!</span>
+        </div>
+        <div id="feedback-answer" class="text-sm font-extrabold mb-2 px-3 py-2 rounded-xl bg-white/75">
+          정답: ① 보기 내용
+        </div>
+        <p id="feedback-explanation" class="text-sm leading-relaxed font-medium">
+          해설 내용이 여기에 표시됩니다.
+        </p>
+      </div>
+
+      <!-- 하단 고정 다음 문제 버튼 -->
+      <div id="quiz-footer" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] p-4 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30">
+        <button id="btn-next" type="button" class="tap-btn w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base rounded-2xl shadow-lg transition">
+          <span id="btn-next-label">다음 문제 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 최종 점수 및 결과 화면 ==================== -->
+    <section id="screen-result" class="hidden flex-1 flex flex-col p-5 pb-8 fade-in">
+      <!-- 점수 요약 카드 -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 text-center mb-4">
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+          <span id="result-category-badge" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+            과목명
+          </span>
+          <span id="result-student-code-pill" class="text-xs font-extrabold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+            부호: ------
+          </span>
+        </div>
+        <div id="result-range-text" class="text-xs font-bold text-slate-400 mb-3">기출 빈도 순 1번 ~ 5번</div>
+
+        <div class="text-5xl font-black text-slate-900 tracking-tight mb-1">
+          <span id="result-score-100">80</span><span class="text-2xl font-extrabold text-slate-500">점</span>
+        </div>
+        <div id="result-raw-count" class="text-sm font-bold text-slate-600 mb-3">
+          총 5문제 중 4문제 정답
+        </div>
+
+        <div id="result-pass-badge" class="inline-block px-4 py-2 rounded-2xl text-sm font-black bg-emerald-100 text-emerald-800">
+          🎉 합격 기준(60점) 통과!
+        </div>
+      </div>
+
+      <!-- 결과 화면 주요 액션 버튼 -->
+      <div class="flex flex-col gap-2.5 mb-5">
+        <button id="btn-next-batch" type="button" class="hidden tap-btn w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base rounded-2xl shadow transition">
+          ➡️ 다음 빈출 구간 이어 풀기
+        </button>
+        <button id="btn-retry-round-wrong" type="button" class="hidden tap-btn w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-base rounded-2xl shadow transition">
+          🔥 방금 틀린 문제만 다시 풀기
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-result-wrongbook" type="button" class="tap-btn py-3.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-200 font-extrabold text-sm rounded-2xl transition">
+            📕 전체 오답노트
+          </button>
+          <button id="btn-result-home" type="button" class="tap-btn py-3.5 bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-200 font-extrabold text-sm rounded-2xl transition">
+            🏠 과목 선택으로
+          </button>
+        </div>
+      </div>
+
+      <!-- 이번 회차 문제별 정오표 & 해설 다시보기 -->
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h3 class="text-base font-extrabold text-slate-800">풀이 결과 및 해설</h3>
+        <div class="flex gap-1.5">
+          <button id="btn-filter-all" type="button" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-800 text-white">전체</button>
+          <button id="btn-filter-wrong" type="button" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200">오답만</button>
+        </div>
+      </div>
+      <div id="result-review-list" class="flex flex-col gap-3"></div>
+    </section>
+
+    <!-- ==================== 4. 오답노트 모아보기 화면 ==================== -->
+    <section id="screen-wrongbook" class="hidden flex-1 flex flex-col p-5 pb-8 fade-in">
+      <header class="flex items-center justify-between gap-2 mb-4">
+        <button id="btn-wrongbook-home" type="button" class="tap-btn text-xs font-extrabold text-slate-700 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs">
+          ← 홈으로
+        </button>
+        <h2 class="text-lg font-black text-slate-900">📕 나의 오답노트</h2>
+        <span id="wrongbook-code-pill" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-xl">
+          ------
+        </span>
+      </header>
+
+      <!-- 과목별 오답 필터 탭 -->
+      <div id="wrongbook-tabs" class="flex gap-1.5 overflow-x-auto pb-2 mb-3">
+        <button type="button" data-cat="all" class="wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white">전체</button>
+        <button type="button" data-cat="mech" class="wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200">기계·제도</button>
+        <button type="button" data-cat="sensor" class="wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200">센서·모터</button>
+        <button type="button" data-cat="auto" class="wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200">자동화일반</button>
+        <button type="button" data-cat="fluid" class="wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200">공유압</button>
+      </div>
+
+      <!-- 오답만 집중 재풀이 시작 버튼 -->
+      <button id="btn-practice-wrongbook" type="button" class="tap-btn w-full py-3.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-black text-base rounded-2xl shadow-md mb-4 transition">
+        🔥 오답만 다시 풀기 (0문제)
+      </button>
+
+      <!-- 오답 목록 카드 컨테이너 -->
+      <div id="wrongbook-list" class="flex flex-col gap-3"></div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 400문항 문제 은행 & 앱 로직 ==================== -->
+  <script>
+    // ==================== 1. 로컬 저장소(localStorage) 관리 ====================
+    const STORAGE_KEY = "auto_facility_quiz_v2";
+    const LAST_CODE_KEY = "auto_facility_last_code_v2";
+    const memoryStore = {};
+
+    function readAllStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (e) {}
+      return { ...memoryStore };
+    }
+
+    function writeAllStorage(data) {
+      Object.assign(memoryStore, data);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function saveLastCode(code) {
+      try { window.localStorage.setItem(LAST_CODE_KEY, code); } catch (e) {}
+    }
+
+    function getLastCode() {
+      try { return window.localStorage.getItem(LAST_CODE_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    function normalizeCode(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function generateRandomCode() {
+      // 숫자 0·1과 영문 O·I를 제외한 안전한 6자리 코드
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    // ==================== 2. 문제 생성 헬퍼 & 빈출 순 정렬 ====================
+    const FREQ_LABELS = {
+      5: { text: "★★★★★ 최다 빈출", cls: "bg-rose-100 text-rose-800" },
+      4: { text: "★★★★☆ 고빈출", cls: "bg-amber-100 text-amber-800" },
+      3: { text: "★★★☆☆ 자주 출제", cls: "bg-indigo-100 text-indigo-800" },
+      2: { text: "★★☆☆☆ 핵심 응용", cls: "bg-sky-100 text-sky-800" },
+      1: { text: "★☆☆☆☆ 개념 확인", cls: "bg-slate-100 text-slate-700" }
+    };
+
+    function makeQ(freq, source, question, correct, distractors, explanation, seed) {
+      const options = [correct, ...distractors];
+      // 보기 순서를 고정 시드 기반으로 고르게 배치하여 정답 번호가 한쪽으로 치우치지 않도록 구성
+      const shift = Math.abs(seed) % 4;
+      const rotated = options.map((_, idx) => options[(idx + shift) % 4]);
+      const answerIndex = rotated.indexOf(correct);
+      return {
+        freq,
+        source,
+        question,
+        choices: rotated,
+        answer: answerIndex,
+        explanation
+      };
+    }
+
+    // ==================== 3. 과목별 100문항(총 400문항) 데이터 구축 ====================
+    function buildMechQuestions() {
+      const list = [
+        // [최다 빈출 5점]
+        makeQ(5, "최다 빈출 기출", "KS 기계제도에서 물체의 보이는 부분의 모양을 나타내는 '외형선'에 사용하는 선의 종류는?", "굵은 실선", ["가는 실선", "가는 1점 쇄선", "굵은 파선"], "외형선은 굵은 실선, 치수선·지시선은 가는 실선, 중심선은 가는 1점 쇄선, 숨은선은 파선을 사용합니다.", 1),
+        makeQ(5, "최다 빈출 기출", "모듈(m)이 3이고 잇수(Z)가 40인 표준 스퍼 기어의 피치원 지름(D)은 몇 mm인가?", "120mm", ["43mm", "80mm", "160mm"], "표준 스퍼 기어의 피치원 지름 D = m × Z 이므로 3 × 40 = 120mm입니다.", 2),
+        makeQ(5, "최다 빈출 기출", "볼 베어링의 호칭번호가 '6205'일 때, 이 베어링의 안지름(내경)은 몇 mm인가?", "25mm", ["5mm", "15mm", "50mm"], "안지름 번호 04 이상은 '번호 × 5'로 계산합니다. 05 × 5 = 25mm입니다. (00=10, 01=12, 02=15, 03=17mm)", 3),
+        makeQ(5, "최다 빈출 기출", "KS 기계제도에서 특별한 지시가 없는 한 원칙적으로 사용하는 정투상법은?", "제3각법", ["제1각법", "제2각법", "제4각법"], "KS 기계제도에서는 '눈 → 투상면 → 물체' 순서로 배치하는 제3각법을 원칙으로 사용합니다.", 4),
+        makeQ(5, "최다 빈출 기출", "연강을 고속 절삭할 때 인선 앞에 칩이 압착되어 날끝처럼 작용하며 표면거칠기를 나쁘게 하는 현상은?", "구성인선(Built-up Edge)", ["채터링(Chattering)", "백래시(Backlash)", "피팅(Pitting)"], "구성인선을 방지하려면 절삭속도를 높이고, 윗면 경사각을 크게 하며, 절삭유를 충분히 공급해야 합니다.", 5),
+        makeQ(5, "최다 빈출 기출", "기어의 한 쌍의 이가 맞물릴 때 치면 사이에 생기는 틈새로, 원활한 윤활과 열팽창 흡수를 위해 두는 것은?", "백래시(Backlash)", ["언더컷(Undercut)", "인벌류트(Involute)", "피치(Pitch)"], "백래시가 없으면 열팽창 시 기어가 물려 파손되며, 너무 크면 소음과 진동이 발생합니다.", 6),
+        makeQ(5, "최다 빈출 기출", "구멍의 치수 공차역이 'H7'이고 축의 치수 공차역이 'h6'인 끼워맞춤의 기준 방식은?", "구멍 기준식 헐거운 끼워맞춤", ["축 기준식 억지 끼워맞춤", "구멍 기준식 억지 끼워맞춤", "축 기준식 중간 끼워맞춤"], "구멍이 대문자 H이면 구멍 기준식, 축이 소문자 h이면 헐거운 끼워맞춤에 해당합니다.", 7),
+        makeQ(5, "최다 빈출 기출", "2줄 나사에서 나사의 피치(P)가 2.5mm일 때, 나사가 1회전할 때 이동하는 거리인 리드(L)는?", "5.0mm", ["1.25mm", "2.5mm", "7.5mm"], "다줄 나사의 리드 L = 줄 수(n) × 피치(P)이므로 2 × 2.5 = 5.0mm입니다.", 8),
+        makeQ(5, "최다 빈출 기출", "V벨트 전동에서 V벨트 단면의 사잇각(홈 각도)은 표준 몇 도(°)인가?", "40°", ["20°", "60°", "90°"], "V벨트 풀리의 홈 각도는 풀리 지름에 따라 34°~38°이며, V벨트 자체의 사잇각은 40°입니다.", 9),
+        makeQ(5, "최다 빈출 기출", "두 축이 직각으로 교차할 때 회전력을 전달하기 위해 사용하는 기어는?", "베벨 기어", ["스퍼 기어", "헬리컬 기어", "랙과 피니언"], "베벨 기어(원추 기어)는 두 축이 교차할 때 사용하며, 특히 잇수가 같고 축각이 90°인 것을 마이터 기어라 합니다.", 10),
+        makeQ(5, "최다 빈출 기출", "기하공차 기호 중 '◎'가 의미하는 공차의 종류는?", "동심도 공차", ["진원도 공차", "원통도 공차", "대칭도 공차"], "◎는 동심도, ○는 진원도, //는 평행도, ⊥는 직각도, ≡는 대칭도를 나타냅니다.", 11),
+        makeQ(5, "최다 빈출 기출", "강을 오스테나이트 조직 상태까지 가열한 뒤 물이나 기름에 급랭시켜 경도를 높이는 열처리는?", "담금질(Quenching)", ["풀림(Annealing)", "불림(Normalizing)", "뜨임(Tempering)"], "담금질은 경도를 높이지만 취성이 커지므로, 이후 뜨임(Tempering)을 통해 인성을 부여합니다.", 12),
+
+        // [고빈출 4점]
+        makeQ(4, "고빈출 기출", "보이지 않는 부분의 모양을 표시할 때 사용하는 선의 모양은?", "파선", ["실선", "1점 쇄선", "2점 쇄선"], "숨은선은 파선으로 그리며, 가상선이나 가동 부분의 이동 한계는 가는 2점 쇄선으로 그립니다.", 13),
+        makeQ(4, "고빈출 기출", "원통의 지름을 나타내는 치수 보조기호는?", "Ø", ["R", "SR", "□"], "Ø는 원의 지름, R은 반지름, SR은 구의 반지름, □는 정사각형 변의 길이를 나타냅니다.", 14),
+        makeQ(4, "고빈출 기출", "회전 운동을 직선 운동으로, 또는 직선 운동을 회전 운동으로 변환하는 기어 장치는?", "랙과 피니언", ["웜과 웜기어", "내접 기어", "스파이럴 기어"], "랙(Rack)은 피치원 반지름이 무한대인 직선 기어로, 피니언과 맞물려 직선·회전 운동을 변환합니다.", 15),
+        makeQ(4, "고빈출 기출", "큰 감속비를 얻을 수 있고 역회전 방지(자립성) 기능이 있는 기어는?", "웜과 웜기어", ["스퍼 기어", "헬리컬 기어", "베벨 기어"], "웜과 웜기어는 두 축이 직각이며 교차하지 않는 경우 큰 감속비를 얻을 수 있습니다.", 16),
+        makeQ(4, "고빈출 기출", "볼 베어링에서 안지름 번호가 '00'일 때 내경은 몇 mm인가?", "10mm", ["0mm", "5mm", "12mm"], "안지름 번호 00=10mm, 01=12mm, 02=15mm, 03=17mm이며, 04부터 번호×5mm입니다.", 17),
+        makeQ(4, "고빈출 기출", "밀링 머신에서 공구의 회전 방향과 일감의 이송 방향이 반대인 절삭 방식은?", "상향 절삭", ["하향 절삭", "정면 절삭", "엔드밀 절삭"], "상향 절삭은 백래시가 자연 제거되나 날이 일감을 긁으며 올라가 표면이 거칠어질 수 있습니다.", 18),
+        makeQ(4, "고빈출 기출", "선반 가공에서 공작물 지름 D=50mm, 회전수 N=600rpm일 때 절삭속도 V(m/min)는 약 얼마인가?", "94.2 m/min", ["30.0 m/min", "62.8 m/min", "188.4 m/min"], "절삭속도 V = (π × D × N) / 1000 = (3.14 × 50 × 600) / 1000 = 94.2 m/min입니다.", 19),
+        makeQ(4, "고빈출 기출", "나사의 풀림 방지법으로 옳지 않은 것은?", "평와셔만 단독 사용", ["로크 너트(이중 너트) 사용", "스프링 와셔 사용", "분할 핀(코터 핀) 사용"], "평와셔는 볼트 머리가 자리면을 손상시키는 것을 막거나 구멍이 클 때 사용하며 풀림 방지 효과는 없습니다.", 20),
+        makeQ(4, "고빈출 기출", "축과 보스(기어·풀리) 사이에 끼워 회전력을 전달하는 기계요소는?", "키(Key)", ["리벳(Rivet)", "스냅링(Snap Ring)", "베어링(Bearing)"], "키는 축과 회전체(기어, 풀리 등)를 결합해 토크를 전달하는 결합용 기계요소입니다.", 21),
+        makeQ(4, "고빈출 기출", "치수 숫자에 밑줄이 그어져 있을 때(예: 50) 그 의미로 옳은 것은?", "척도에 비례하지 않는 치수", ["참고 치수", "이론적으로 정확한 치수", "다듬질 여유 치수"], "치수 숫자 아래 밑줄은 도면 척도와 다르게 그려진 치수임을 뜻하며, 괄호 (50)은 참고 치수입니다.", 22),
+        makeQ(4, "고빈출 기출", "기하공차 중 '⊥' 기호가 나타내는 것은?", "직각도 공차", ["평행도 공차", "경사도 공차", "평면도 공차"], "⊥는 데이텀에 대한 직각도 공차를 의미합니다.", 23),
+        makeQ(4, "고빈출 기출", "체인과 스프로킷 전동 장치의 특징으로 옳은 것은?", "미끄럼이 없어 정확한 속도비를 얻는다", ["소음과 진동이 전혀 없다", "윤활이 전혀 필요 없다", "고속 회전에서 벨트보다 조용하다"], "체인은 스프로킷 이빨과 맞물려 회전하므로 벨트와 달리 미끄럼(슬립)이 발생하지 않습니다.", 24),
+        makeQ(4, "고빈출 기출", "벨트 전동에서 벨트의 장력을 조절하고 접촉각을 크게 하기 위해 설치하는 풀리는?", "아이들러(긴장 풀리)", ["플라이휠", "클러치", "커플링"], "아이들러(Idler)는 벨트 이완측에 설치하여 장력을 유지하고 접촉각을 늘려 전동 효율을 높입니다.", 25),
+        makeQ(4, "고빈출 기출", "두 축의 중심선이 약간 어긋나거나 각도가 변해도 동력을 전달할 수 있는 커플링은?", "유니버설 조인트(자재 이음)", ["플랜지 커플링", "머프 커플링", "클램프 커플링"], "유니버설 조인트(후크 조인트)는 두 축이 일정 각도로 교차해도 동력을 전달합니다.", 26),
+        makeQ(4, "고빈출 기출", "원주 피치(p)와 모듈(m)의 관계식으로 옳은 것은?", "p = π × m", ["p = m / π", "p = 2 × m", "p = m × Z"], "원주 피치 p = πD / Z = π × m 입니다.", 27),
+
+        // [자주 출제 3점]
+        makeQ(3, "자주 출제 기출", "도면에서 척도 표기가 '2 : 1'로 되어 있다면 어떤 척도인가?", "배척(실물보다 2배 크게 그림)", ["축척(실물보다 작게 그림)", "현척(실물과 같은 크기)", "임의 척도"], "앞 숫자가 뒤 숫자보다 크면 배척(확대), 작으면 축척(축소), 1:1이면 현척입니다.", 28),
+        makeQ(3, "자주 출제 기출", "도면 치수 기입 시 'C5'가 의미하는 내용은?", "45° 모따기 5mm", ["지름 5mm 구멍", "곡률 반지름 5mm", "판 두께 5mm"], "C는 45° 모따기(Chamfer)를 나타내며 C5는 5mm × 45° 모따기를 의미합니다.", 29),
+        makeQ(3, "자주 출제 기출", "표면거칠기 파라미터 중 '산술평균 거칠기'를 나타내는 기호는?", "Ra", ["Rz", "Ry", "Rt"], "Ra는 산술평균 거칠기, Rz는 최대 높이 거칠기를 의미합니다.", 30),
+        makeQ(3, "자주 출제 기출", "동력 전달용 나사로 효율이 높고 볼 나사 등에 응용되는 나사의 단면 형상은?", "사각 나사 및 사다리꼴 나사", ["관용 테이퍼 나사", "미터 보통 나사", "유니파이 가는 나사"], "삼각 나사는 체결용으로 쓰이고, 사각·사다리꼴·볼 나사는 동력 전달 및 이송용으로 사용됩니다.", 31),
+        makeQ(3, "자주 출제 기출", "볼 나사(Ball Screw)의 특징으로 옳지 않은 것은?", "마찰 저항이 매우 크다", ["백래시를 거의 없앨 수 있다", "위치 결정 정밀도가 높다", "전동 효율이 90% 이상으로 높다"], "볼 나사는 강구의 구름 마찰을 이용하므로 미끄럼 나사에 비해 마찰 저항이 매우 작습니다.", 32),
+        makeQ(3, "자주 출제 기출", "기어의 잇수가 너무 적을 때 이뿌리 부분이 깎여 약해지는 현상은?", "언더컷(Undercut)", ["백래시(Backlash)", "인터페어런스", "스코어링"], "표준 스퍼 기어에서 언더컷을 방지하려면 압력각을 크게 하거나 전위 기어를 사용합니다.", 33),
+        makeQ(3, "자주 출제 기출", "구름 베어링과 비교한 미끄럼 베어링의 장점은?", "충격 하중에 강하고 운전 소음이 적다", ["기동 마찰 저항이 매우 작다", "표준화되어 호환성이 뛰어나다", "윤활유 소비량이 적다"], "미끄럼 베어링은 유막이 충격을 흡수하므로 고속·고하중 및 충격 하중에 유리합니다.", 34),
+        makeQ(3, "자주 출제 기출", "탄소강에 크롬(Cr)과 니켈(Ni)을 첨가하여 내식성을 크게 높인 강은?", "스테인리스강", ["고속도강", "탄소공구강", "주철"], "스테인리스강은 철에 크롬(12% 이상) 등을 합금하여 표면에 부동태 피막을 형성해 녹슬지 않습니다.", 35),
+        makeQ(3, "자주 출제 기출", "드릴 작업에서 구멍의 입구를 원추형으로 넓혀 접시머리 나사의 머리가 묻히게 하는 가공은?", "카운터싱킹(Countersinking)", ["카운터보링(Counterboring)", "스폿페이싱(Spotfacing)", "리밍(Reaming)"], "원추형 자리파기는 카운터싱킹, 원통형 자리파기는 카운터보링, 구멍 정밀 다듬질은 리밍입니다.", 36),
+        makeQ(3, "자주 출제 기출", "이미 뚫린 구멍의 치수 정밀도와 표면거칠기를 높이기 위해 사용하는 다듬질 공구는?", "리머(Reamer)", ["탭(Tap)", "다이스(Die)", "센터 드릴"], "리머는 구멍 내면 다듬질, 탭은 암나사 가공, 다이스는 수나사 가공에 사용합니다.", 37),
+        makeQ(3, "자주 출제 기출", "기하공차 기호 중 '∥'가 의미하는 것은?", "평행도 공차", ["진직도 공차", "평면도 공차", "경사도 공차"], "∥는 데이텀 직선 또는 평면에 대해 평행해야 하는 정도를 규정합니다.", 38),
+        makeQ(3, "자주 출제 기출", "기하공차 기호 중 '▱'가 의미하는 것은?", "평면도 공차", ["진직도 공차", "원통도 공차", "윤곽도 공차"], "―는 진직도, ▱는 평면도, ○는 진원도, ⌭는 원통도 공차 기호입니다.", 39),
+        makeQ(3, "자주 출제 기출", "도면에서 치수 숫자 앞에 't5'라고 기입되어 있다면 무엇을 뜻하는가?", "판의 두께 5mm", ["테이퍼 1/5", "나사 피치 5mm", "공차 5mm"], "소문자 t(thickness)는 판재의 두께를 표시할 때 사용합니다.", 40),
+        makeQ(3, "자주 출제 기출", "가공 경화된 금속을 연화시키고 내부 응력을 제거하기 위해 노 내에서 서서히 냉각시키는 열처리는?", "풀림(Annealing)", ["담금질(Quenching)", "뜨임(Tempering)", "질화법"], "풀림은 로냉(노 안에서 서냉)하여 조직을 연화시키고 가공성을 좋게 합니다.", 41),
+        makeQ(3, "자주 출제 기출", "회전하는 축의 굽힘 진동이 고유진동수와 일치하여 진폭이 급격히 커지는 현상일 때의 속도는?", "위험 속도(Critical Speed)", ["동기 속도", "절삭 속도", "원주 속도"], "축의 회전 속도가 위험 속도와 일치하면 공진에 의해 축이 파손될 수 있습니다.", 42),
+        makeQ(3, "자주 출제 기출", "모듈이 2, 잇수가 각각 20과 60인 외접 스퍼 기어의 중심거리(C)는 몇 mm인가?", "80mm", ["40mm", "120mm", "160mm"], "외접 기어 중심거리 C = m(Z1 + Z2)/2 = 2 × (20 + 60)/2 = 80mm입니다.", 43),
+        makeQ(3, "자주 출제 기출", "헬리컬 기어(비틀림 기어)의 특징으로 옳은 것은?", "물림률이 커서 운전이 조용하나 축방향 추력이 발생한다", ["축방향 추력이 전혀 발생하지 않는다", "저속·저하중 전용 기어이다", "잇줄이 축과 평행하다"], "헬리컬 기어는 잇줄이 비틀어져 있어 조용하지만 축방향 추력(Thrust)이 발생하므로 스러스트 베어링이 필요합니다.", 44),
+        makeQ(3, "자주 출제 기출", "핀의 용도로 가장 거리가 먼 것은?", "고속 동력 전달용 주축 결합", ["두 부품의 정확한 위치 결정(맞춤 핀)", "너트 등의 풀림 방지(분할 핀)", "과부하 시 파손되어 기계를 보호(안전 핀)"], "핀은 주로 위치 결정, 풀림 방지, 안전 장치 등 경하중 결합에 사용됩니다.", 45),
+        makeQ(3, "자주 출제 기출", "방전 가공(EDM)의 특징으로 옳은 것은?", "공작물이 전기 전도체여야 가공할 수 있다", ["경도가 높은 담금질강은 가공할 수 없다", "공구와 일감이 강하게 접촉하여 깎는다", "절연유 없이 공기 중에서만 가공한다"], "방전 가공은 전극과 전도성 공작물 사이의 방전 열에너지로 가공하므로 경도에 관계없이 정밀 금형 가공이 가능합니다.", 46),
+        makeQ(3, "자주 출제 기출", "초경합금 공구의 주성분으로 옳은 것은?", "텅스텐 카바이드(WC) + 코발트(Co)", ["순수 탄소강", "알루미늄 + 구리", "주철 + 규소"], "초경합금은 WC, TiC 등의 탄화물 분말을 코발트(Co)로 소결하여 만든 고경도 절삭공구 재료입니다.", 47)
+      ];
+
+      // 48번~100번까지 핵심 응용·개념 확인 문항 추가 (총 100문항 완성)
+      const extraMech = [
+        [2, "도면의 치수 기입 원칙 중 '치수 중복 기입 금지'의 이유는?", "치수 오차 누적과 해석 혼란을 방지하기 위해", ["도면 용지를 절약하기 위해", "제도 시간을 단축하기 위해", "외형선과 겹치지 않게 하기 위해"], "하나의 형상에 대해 치수는 가장 명확하게 나타나는 투상도에 한 번만 기입하는 것이 원칙입니다."],
+        [2, "단면도 작성 시 해칭(빗금)을 하지 않는 부품으로 옳은 것은?", "축, 볼트, 너트, 리브의 길이 방향 단면", ["주철 케이스의 벽면", "베어링 하우징 본체", "기어 블랭크의 림 부분"], "축, 볼트, 핀, 키, 리브, 기어의 이 등을 길이 방향으로 자를 때는 해칭을 하지 않습니다."],
+        [2, "구멍의 최대허용치수가 50.025mm, 최소허용치수가 50.000mm일 때 치수공차는?", "0.025mm", ["50.025mm", "0.050mm", "0.000mm"], "치수공차 = 최대허용치수 - 최소허용치수 = 50.025 - 50.000 = 0.025mm입니다."],
+        [2, "축의 지름이 구멍의 지름보다 항상 커서 조립 시 압입이 필요한 끼워맞춤은?", "억지 끼워맞춤", ["헐거운 끼워맞춤", "중간 끼워맞춤", "자유 끼워맞춤"], "억지 끼워맞춤은 항상 죔새가 생기는 끼워맞춤으로 영구 결합에 가깝게 고정할 때 사용합니다."],
+        [2, "나사의 호칭 'M12 × 1.5'에서 '1.5'가 나타내는 것은?", "나사의 피치(mm)", ["나사의 줄 수", "나사의 유효지름", "볼트의 길이"], "M12×1.5는 바깥지름 12mm, 피치 1.5mm인 미터 가는 나사를 의미합니다."],
+        [2, "관용 테이퍼 나사를 표시하는 나사 기호는?", "R, Rc, Rp", ["M", "Tr", "TW"], "관용 평행 나사는 G, 관용 테이퍼 수나사는 R, 암나사는 Rc·Rp로 표기합니다."],
+        [2, "선반에서 가늘고 긴 공작물을 가공할 때 처짐과 진동을 방지하기 위해 사용하는 부속품은?", "방진구(Steady Rest)", ["심압대 센터", "돌림판", "면판"], "방진구는 긴 축의 중간을 지지하여 절삭 중 휨과 떨림을 방지합니다."],
+        [2, "연삭숫돌의 결합도가 너무 높을 때 발생하는 현상으로, 숫돌 입자가 무뎌져도 탈락하지 않는 현상은?", "눈무딤(Glazing)", ["눈메움(Loading)", "드레싱(Dressing)", "트루잉(Truing)"], "눈무딤은 결합도가 너무 커서 무딘 입자가 떨어지지 않는 현상이며, 눈메움은 칩이 기공에 끼는 현상입니다."],
+        [2, "무뎌진 연삭숫돌의 표면을 깎아내어 새로운 절삭날을 생성시키는 작업은?", "드레싱(Dressing)", ["호닝(Honing)", "래핑(Lapping)", "슈퍼피니싱"], "드레싱은 숫돌의 절삭성을 회복시키는 작업이고, 트루잉은 숫돌의 모양과 흔들림을 바로잡는 작업입니다."],
+        [2, "베어링 윤활법 중 밀폐 구조가 간단하고 먼지 침입 방지에 유리하며 중·저속에 널리 쓰이는 것은?", "그리스 윤활", ["분무 윤활", "강제 순환 급유", "유욕 윤활"], "그리스 윤활은 밀봉이 쉽고 보수가 간편하여 자동화 설비의 일반 구름 베어링에 가장 널리 쓰입니다."],
+        [2, "기어 전동에서 회전수 비(속도비)가 1 : 4일 때, 피니언 잇수가 18개라면 큰 기어 잇수는?", "72개", ["36개", "54개", "90개"], "잇수와 회전수는 반비례하므로 18 × 4 = 72개입니다."],
+        [2, "브레이크 중 회전체의 운동에너지를 마찰열로 바꾸어 정지시키는 가장 일반적인 브레이크는?", "블록 브레이크 및 디스크 브레이크", ["유체 커플링", "원심 클러치", "플라이휠"], "디스크 브레이크는 방열성이 좋고 페이드 현상이 적어 고속 제동에 유리합니다."],
+        [2, "스프링의 정수가 k=20 N/mm인 코일 스프링에 100N의 하중을 가했을 때 변형량은?", "5mm", ["0.2mm", "20mm", "2000mm"], "F = k × x 이므로 x = F / k = 100 / 20 = 5mm입니다."],
+        [2, "치수선 끝에 그리는 화살표의 꼭지각으로 가장 알맞은 것은?", "약 15°~30°의 뾰족한 화살표", ["90° 직각 화살표", "120° 둔각 화살표", "원형 점만 표시"], "KS 제도에서는 화살표 길이를 선 굵기의 약 3~5배, 꼭지각을 15°~30° 정도로 그립니다."],
+        [2, "원통의 테이퍼가 '1 : 20'이고 길이가 100mm일 때, 양 끝 지름의 차이는 몇 mm인가?", "5mm", ["2mm", "10mm", "20mm"], "테이퍼 T = (D - d) / L = 1 / 20 이므로, D - d = 100 / 20 = 5mm입니다."],
+        [2, "기울기(구배) 기호 '∠ 1 : 10'에서 기준이 되는 것은?", "한쪽 면에 대한 경사 비율", ["양쪽 면의 합산 비율", "지름의 축소 비율", "곡률 반경 비율"], "테이퍼는 양쪽 경사의 합(지름 차/길이)이고, 기울기는 한쪽 경사(높이 차/길이)를 나타냅니다."],
+        [2, "강재의 표면에 탄소를 침투시킨 후 담금질하여 표면은 단단하고 내부는 인성을 갖게 하는 열처리는?", "침탄 경화법", ["풀림", "불림", "뜨임"], "침탄법, 질화법, 고주파 담금질은 대표적인 표면 경화 열처리입니다."],
+        [2, "주철에 대한 설명으로 옳은 것은?", "압축 강도가 크고 진동 흡수성이 우수하다", ["인장 강도가 강철보다 훨씬 크다", "소성 가공(단조·압연)이 매우 쉽다", "용접성이 탄소강보다 뛰어나다"], "주철은 주조성과 진동 감쇠능이 뛰어나 공작기계 베드나 프레임에 많이 사용됩니다."],
+        [2, "알루미늄 합금 중 항공기 및 경량 자동화 지그에 많이 쓰이는 고강도 합금은?", "두랄루민(Duralumin)", ["황동(Brass)", "청동(Bronze)", "베빗메탈"], "두랄루민은 Al-Cu-Mg계 합금으로 시효 경화를 통해 강도를 높인 경합금입니다."],
+        [2, "구리와 아연의 합금으로 가공성과 내식성이 좋아 밸브 몸체나 부싱에 쓰이는 재료는?", "황동(Brass)", ["청동(Bronze)", "인청동", "모넬메탈"], "구리+아연은 황동(신주), 구리+주석은 청동입니다."],
+        [1, "도면의 표제란에 반드시 기입해야 하는 항목이 아닌 것은?", "공작기계 구입 가격", ["도면 번호 및 도명", "척도 및 투상법", "작성일 및 작성자"], "표제란은 도면 오른쪽 아래에 배치하며 도번, 도명, 척도, 투상법, 재질 등을 기입합니다."],
+        [1, "KS 규격의 부문 기호 중 '기계 부문'을 나타내는 알파벳은?", "KS B", ["KS A", "KS C", "KS D"], "KS A는 기본, KS B는 기계, KS C는 전기·전자, KS D는 금속 부문입니다."],
+        [1, "A0 도면 용지의 면적은 약 몇 ㎡인가?", "1㎡", ["0.5㎡", "2㎡", "4㎡"], "A0 용지는 가로×세로 비율이 1:√2이며 면적이 약 1㎡(841×1189mm)입니다."],
+        [1, "치수 보조기호 중 '□30'의 의미는?", "한 변이 30mm인 정사각형", ["지름 30mm 원형", "반지름 30mm 구면", "깊이 30mm 구멍"], "□ 기호는 정사각형의 한 변 길이를 나타냅니다."],
+        [1, "기준이 되는 점·선·면을 뜻하며 기하공차 규제 시 기준 좌표 역할을 하는 것은?", "데이텀(Datum)", ["필릿(Fillet)", "챔퍼(Chamfer)", "너링(Knurling)"], "데이텀은 기하공차를 측정하거나 규제할 때 기준이 되는 이론적으로 정확한 기하학적 기준입니다."],
+        [1, "축 끝이나 구멍의 안쪽에 홈을 파고 끼워 부품의 축방향 이탈을 방지하는 기계요소는?", "멈춤링(스냅링)", ["평와셔", "아이볼트", "턴버클"], "C형 멈춤링(스냅링)은 베어링이나 기어의 축방향 이동을 간편하게 고정합니다."],
+        [1, "리벳 이음에서 리벳 구멍을 뚫을 때 리벳 지름보다 약간 크게 뚫는 이유는?", "가열된 리벳의 열팽창과 삽입 용이성을 위해", ["리벳의 무게를 줄이기 위해", "부식을 방지하기 위해", "용접을 병행하기 위해"], "열간 리벳팅 시 가열로 팽창한 리벳이 구멍에 원활히 들어가도록 여유를 둡니다."],
+        [1, "선반의 주요 4대 구성 요소에 해당하지 않는 것은?", "아버(Arbor)", ["베드(Bed)", "주축대(Headstock)", "왕복대(Carriage)"], "선반의 주요 구성은 베드, 주축대, 심압대, 왕복대이며, 아버는 밀링 머신 커터 고정축입니다."],
+        [1, "밀링 머신에서 공작물을 원하는 각도로 분할하여 기어나 다각형을 가공할 때 쓰는 부속 장치는?", "분할대(Dividing Head)", ["심압대", "방진구", "콜릿 척"], "분할대는 단식 분할법이나 차동 분할법을 통해 원주를 등분할할 때 사용합니다."],
+        [1, "정밀 측정기 중 1/100mm(0.01mm) 단위로 외경이나 두께를 정밀 측정하는 기기는?", "마이크로미터", ["줄자", "강철자", "각도기"], "일반 외측 마이크로미터는 스핀들 피치 0.5mm, 심블 50등분으로 0.01mm까지 측정합니다."],
+        [1, "버니어 캘리퍼스로 측정할 수 없는 항목은?", "표면거칠기(Ra)", ["외경 측정", "내경 측정", "깊이 측정"], "버니어 캘리퍼스는 외측 조(외경), 내측 조(내경), 깊이 바(깊이)를 모두 측정할 수 있습니다."],
+        [1, "다이얼 게이지(Dial Gauge)의 주된 사용 목적은?", "축의 흔들림, 평면도, 직각도 등 변위량 비교 측정", ["볼트의 체결 토크 측정", "작동유의 점도 측정", "전동기의 절연저항 측정"], "다이얼 게이지는 스핀들의 미세한 직선 변위를 지침의 회전으로 확대해 흔들림이나 평행도를 측정합니다."],
+        [1, "가공물의 내면과 외면에 빗살 무늬를 눌러 미끄럼을 방지하는 선반 가공은?", "널링(Knurling)", ["보링(Boring)", "널링이 아닌 홈파기", "나사 절삭"], "널링은 널링 공구를 공작물에 압착 회전시켜 손잡이 등에 미끄럼 방지 무늬를 새기는 가공입니다."],
+        [1, "공작기계에서 스핀들 회전수 N(rpm)을 구하는 공식으로 옳은 것은? (V: 절삭속도 m/min, D: 지름 mm)", "N = 1000V / (πD)", ["N = πDV / 1000", "N = 1000D / (πV)", "N = V / (1000πD)"], "V = πDN / 1000 식을 N에 대해 정리하면 N = 1000V / (πD)가 됩니다."],
+        [1, "금속 재료의 경도를 측정하는 시험 방법이 아닌 것은?", "샤르피(Charpy) 시험", ["브리넬(Brinell) 시험", "로크웰(Rockwell) 시험", "비커스(Vickers) 시험"], "샤르피 시험과 아이조드 시험은 재료의 인성과 취성을 평가하는 충격 시험입니다."],
+        [1, "플라이휠(Flywheel)의 주된 기능으로 옳은 것은?", "회전 속도의 변동을 줄이고 에너지를 저장·방출", ["두 축을 분리·연결", "벨트의 장력을 조절", "축방향 하중을 지지"], "플라이휠은 관성모멘트를 이용해 1회전 중 토크 변동에 의한 속도 불균일을 완화합니다."],
+        [1, "클러치(Clutch)와 커플링(Coupling)의 가장 큰 차이점은?", "운전 중에도 동력을 자유롭게 단속(연결·차단)할 수 있는가", ["회전력을 전달할 수 있는가", "축에 설치할 수 있는가", "금속으로 제작되는가"], "커플링은 분해하지 않으면 축을 분리할 수 없지만, 클러치는 운전 중에도 동력을 연결·차단할 수 있습니다."],
+        [1, "기어의 피치원 지름이 100mm이고 잇수가 25개일 때 모듈(m)은?", "4", ["2", "2.5", "5"], "모듈 m = D / Z = 100 / 25 = 4입니다."],
+        [1, "도면에서 대칭 물체의 절반만 단면으로 그리고 나머지 절반은 외형도로 그리는 단면도는?", "반단면도(한쪽 단면도)", ["온단면도", "부분 단면도", "회전 단면도"], "상하 또는 좌우가 대칭인 물체는 중심선을 경계로 한쪽은 외형, 다른 쪽은 단면으로 그립니다."],
+        [1, "CNC 공작기계에서 공구의 이송 속도를 지정하는 준비기능 또는 보조기능 어드레스는?", "F (Feed)", ["S (Spindle)", "T (Tool)", "M (Miscellaneous)"], "F는 이송속도, S는 주축 회전수, T는 공구 선택, G는 준비기능, M은 보조기능을 지정합니다."],
+        [1, "G코드 중 급속 위치 결정(급속 이송)을 지령하는 코드는?", "G00", ["G01", "G02", "G03"], "G00은 급속 위치 결정, G01은 직선 보간(절삭 이송), G02는 시계방향 원호 보간, G03은 반시계방향 원호 보간입니다."],
+        [1, "CNC 프로그램에서 프로그램 종료 및 테이프 리와인드를 지령하는 보조기능(M코드)은?", "M30", ["M03", "M05", "M08"], "M03은 주축 정회전, M05는 주축 정지, M08은 절삭유 ON, M30은 프로그램 종료 및 복귀입니다."],
+        [1, "절삭유의 주된 3대 작용에 해당하지 않는 것은?", "공작물 열처리 경화 작용", ["냉각 작용", "윤활 작용", "세척(칩 배출) 작용"], "절삭유는 냉각, 윤활, 칩 배출 및 방청 작용을 통해 공구 수명과 가공 정밀도를 높입니다."],
+        [1, "기계 부품의 모서리를 둥글게 라운딩 처리하는 목적과 가장 거리가 먼 것은?", "부품의 중량을 크게 늘리기 위해", ["응력 집중을 완화하기 위해", "작업자의 손 베임 안전사고 예방", "주조 시 탕 흐름을 좋게 하기 위해"], "모서리 라운딩(필릿)은 응력 집중 완화와 안전성 향상을 위해 필수적입니다."],
+        [1, "기어 치형 곡선으로 가장 널리 쓰이며 중심거리가 약간 변해도 속도비가 일정한 곡선은?", "인벌류트(Involute) 곡선", ["사이클로이드 곡선", "포물선", "쌍곡선"], "인벌류트 기어는 제작이 쉽고 중심거리가 조금 변해도 각속도비가 일정하게 유지됩니다."],
+        [1, "베어링의 수명 계산에서 기본 동정격하중(C)과 작용 하중(P)이 같을 때 볼 베어링의 정격 수명은?", "100만 회전(10⁶ 회전)", ["1만 회전", "10만 회전", "1억 회전"], "구름 베어링의 기본 정격 수명 공식 L = (C/P)^p × 10⁶ 회전에서 C=P이면 10⁶(100만) 회전입니다."],
+        [1, "용접 기호에서 현장 용접을 나타내는 보조 기호는?", "깃발 모양(검은 삼각 깃발)", ["동그라미(온둘레 용접)", "삼각형(필릿 용접)", "사각형"], "용접 기호의 꺾이는 지점에 깃발 표시가 있으면 현장 용접, 원(○)이 있으면 온둘레 용접입니다."],
+        [1, "리드 스크루와 너트 사이의 미끄럼 마찰을 줄이기 위해 정밀 자동화 이송축에 주로 쓰는 요소는?", "볼 나사(Ball Screw)", ["평벨트", "롤러 체인", "리벳"], "자동화 설비의 서보 이송축에는 백래시가 적고 효율이 높은 볼 나사와 LM 가이드가 조합됩니다."],
+        [1, "직선 운동을 안내하며 마찰이 적고 고강성 직선 이송이 가능해 자동화 설비에 필수적인 요소는?", "LM 가이드(직선 운동 베어링)", ["스러스트 베어링", "유니버설 조인트", "V벨트 풀리"], "LM(Linear Motion) 가이드는 레일과 블록 사이의 볼 순환으로 정밀 직선 운동을 지지합니다."],
+        [1, "도면의 치수 기입 시 지름 기호 'Ø'를 생략할 수 있는 경우는?", "원형 투상도에서 원의 지름임이 명백할 때", ["측면도에서 원통을 표시할 때", "구의 반지름을 표시할 때", "구멍의 깊이를 표시할 때"], "원이 정면으로 보이는 투상도에서는 치수선 양끝 화살표가 원주에 닿으므로 Ø를 생략할 수 있습니다."],
+        [1, "마찰차 전동에서 두 마찰차의 접촉 압력을 높이는 주된 이유는?", "전달할 수 있는 동력(마찰력)을 키우기 위해", ["회전수를 2배로 높이기 위해", "윤활유 없이 고속 회전시키기 위해", "기어 소음을 없애기 위해"], "마찰차는 접촉면의 수직항력에 비례하는 마찰력으로 동력을 전달합니다."],
+        [1, "표면거칠기 기호에서 '제거 가공을 하지 않음'을 나타내는 기호는?", "기호 안에 원(○)이 들어간 체크 기호", ["기호 위에 가로줄이 닫힌 삼각형", "물결 무늬 기호", "화살표 기호"], "표면거칠기 기본 기호 안에 작은 원(○)이 있으면 절삭 등 제거 가공을 하지 말라는 뜻입니다."],
+        [1, "강철의 5대 원소에 포함되지 않는 원소는?", "알루미늄(Al)", ["탄소(C)", "규소(Si)", "망간(Mn)"], "철강의 5대 원소는 탄소(C), 규소(Si), 망간(Mn), 인(P), 황(S)입니다."]
+      ];
+
+      extraMech.forEach((item, i) => {
+        list.push(makeQ(item[0], "핵심 개념·응용", item[1], item[2], item[3], item[4], 100 + i));
+      });
+
+      return list.sort((a, b) => b.freq - a.freq);
+    }
+
+    function buildSensorQuestions() {
+      const list = [
+        // [최다 빈출 5점]
+        makeQ(5, "최다 빈출 기출", "고주파 발진형(유도형) 근접센서로 검출할 수 있는 대상 물체는?", "철, 알루미늄 등 금속 물체", ["투명 유리병", "플라스틱 상자", "목재 및 종이"], "유도형 근접센서는 고주파 자계에 의한 와전류 손실을 이용하므로 금속만 검출할 수 있습니다.", 201),
+        makeQ(5, "최다 빈출 기출", "플라스틱, 유리, 액체, 분체 등 비금속 물체도 비접촉으로 검출할 수 있는 근접센서는?", "정전용량형 근접센서", ["고주파 발진형 근접센서", "자기형 리드 스위치", "홀 센서"], "정전용량형 근접센서는 유전율 변화에 따른 정전용량 증가를 감지해 비금속·액체도 검출합니다.", 202),
+        makeQ(5, "최다 빈출 기출", "투광기와 수광기가 마주 보도록 설치하며 검출 거리가 가장 길고 동작이 안정적인 광전센서는?", "투과형 광전센서", ["회귀반사형 광전센서", "확산반사형 광전센서", "거리설정형 광전센서"], "투과형은 투광기와 수광기가 분리되어 마주 보며, 검출 물체가 빛을 차단할 때 동작합니다.", 203),
+        makeQ(5, "최다 빈출 기출", "4극(P=4) 3상 유도전동기에 주파수 60Hz의 전원을 인가할 때 동기속도(Ns)는 몇 rpm인가?", "1800 rpm", ["900 rpm", "1200 rpm", "3600 rpm"], "동기속도 Ns = 120f / P = (120 × 60) / 4 = 1800 rpm입니다.", 204),
+        makeQ(5, "최다 빈출 기출", "엔코더(Encoder) 피드백을 통해 위치와 속도를 정밀하게 폐루프 제어하는 모터는?", "서보 모터(Servo Motor)", ["농형 유도전동기", "단상 셰이딩코일 모터", "동기 발전기"], "서보 모터는 엔코더로 현재 위치·속도를 검출하여 지령값과 비교하는 폐루프 제어를 수행합니다.", 205),
+        makeQ(5, "최다 빈출 기출", "입력 펄스 수에 비례하여 회전 각도가 결정되고, 펄스 주파수에 비례하여 회전 속도가 결정되는 모터는?", "스테핑 모터(Stepping Motor)", ["직류 분권 전동기", "권선형 유도전동기", "유니버설 모터"], "스테핑 모터는 엔코더 없이 오픈루프 제어가 가능하나 과부하 시 탈조(Step-out)가 발생할 수 있습니다.", 206),
+        makeQ(5, "최다 빈출 기출", "동기속도가 1800rpm인 3상 유도전동기가 부하 상태에서 1710rpm으로 회전할 때 슬립(s)은 몇 %인가?", "5%", ["2%", "3%", "10%"], "슬립 s = (Ns - N) / Ns = (1800 - 1710) / 1800 = 90 / 1800 = 0.05 (5%)입니다.", 207),
+        makeQ(5, "최다 빈출 기출", "공압 실린더 외벽에 부착하여 피스톤 내부 영구자석의 위치를 검출하는 센서는?", "리드 스위치(오토 스위치)", ["스트레인 게이지", "열전대 센서", "로드셀"], "공압 실린더 피스톤에 내장된 자석이 리드 스위치 부근에 오면 자력에 의해 접점이 닫힙니다.", 208),
+        makeQ(5, "최다 빈출 기출", "로터리 엔코더에서 회전 방향(정회전/역회전)을 판별하기 위해 사용하는 출력 신호는?", "A상과 B상의 90° 위상차", ["Z상의 1회전당 1펄스", "전원 전압의 크기", "케이스 접지 전류"], "A상과 B상은 90° 위상차를 가지므로 어느 상이 먼저 상승하는지를 비교해 회전 방향을 판별합니다.", 209),
+        makeQ(5, "최다 빈출 기출", "스테핑 모터에 과도한 부하나 급격한 펄스 주파수 변화가 가해져 지령 펄스를 따라가지 못하는 현상은?", "탈조(Step-out)", ["헌팅(Hunting)", "슬립(Slip)", "정류 불꽃"], "탈조는 스테핑 모터의 동기화가 깨져 멈추거나 오동작하는 현상으로 가감속 제어를 통해 방지합니다.", 210),
+        makeQ(5, "최다 빈출 기출", "서로 다른 두 종류의 금속 선 양끝을 접합하고 온도 차를 주면 기전력이 발생하는 현상을 이용한 온도센서는?", "열전대(Thermocouple)", ["측온저항체(Pt100)", "서미스터(Thermistor)", "바이메탈"], "열전대는 제베크 효과(Seebeck Effect)를 이용하며 고온 측정 범위가 넓습니다.", 211),
+        makeQ(5, "최다 빈출 기출", "금속 저항선의 인장·압축 변형에 따른 전기저항 변화를 이용해 하중이나 압력을 측정하는 소자는?", "스트레인 게이지(Strain Gauge)", ["포토 다이오드", "피에조 부저", "홀 소자"], "스트레인 게이지는 휘트스톤 브리지 회로와 결합해 로드셀, 압력센서 등에 널리 사용됩니다.", 212),
+
+        // [고빈출 4점]
+        makeQ(4, "고빈출 기출", "반사판(리플렉터)을 마주 보게 설치하고 투광기와 수광기가 한 몸체에 들어있는 광전센서는?", "회귀반사형 광전센서", ["투과형 광전센서", "확산반사형 광전센서", "화이버 센서"], "회귀반사형은 배선이 한쪽에만 필요해 설치가 편리하며, 편광 필터를 쓰면 경면체도 검출 가능합니다.", 213),
+        makeQ(4, "고빈출 기출", "별도의 반사판 없이 검출 물체 표면에서 반사되어 돌아오는 빛을 감지하는 광전센서는?", "확산반사형 광전센서", ["투과형 광전센서", "회귀반사형 광전센서", "슬롯형 포토인터럽터"], "확산반사형은 센서 본체만 설치하면 되지만 물체의 색상이나 표면 광택에 따라 검출 거리가 달라집니다.", 214),
+        makeQ(4, "고빈출 기출", "투명 유리병, 투명 필름, 액체 수위 등을 색상에 관계없이 비접촉 검출하기 가장 좋은 센서는?", "초음파 센서", ["확산반사형 광전센서", "유도형 근접센서", "리미트 스위치"], "초음파 센서는 음파의 반사 시간을 이용하므로 빛을 통과시키는 투명 물체도 안정적으로 검출합니다.", 215),
+        makeQ(4, "고빈출 기출", "광전센서에서 빛이 수광기에 들어올 때 출력이 ON 되는 동작 모드는?", "입광 ON (Light ON)", ["차광 ON (Dark ON)", "자기유지 ON", "플리커 ON"], "Light ON은 수광 시 동작, Dark ON은 물체가 빛을 가릴(차광) 때 동작하는 모드입니다.", 216),
+        makeQ(4, "고빈출 기출", "앱솔루트(절대형) 엔코더에서 인접한 코드 간에 1비트만 변하도록 하여 오독을 방지하는 코드는?", "그레이 코드(Gray Code)", ["BCD 코드", "아스키 코드", "패리티 코드"], "그레이 코드는 연속된 수치 변화 시 1비트만 바뀌므로 센서 경계면에서의 판독 오류를 막아줍니다.", 217),
+        makeQ(4, "고빈출 기출", "백금(Pt) 등의 순수 금속이 온도가 올라갈수록 전기저항이 일정하게 증가하는 성질을 이용한 온도센서는?", "측온저항체(RTD, Pt100)", ["NTC 서미스터", "열전대", "광고전관"], "Pt100은 0℃에서 저항이 100Ω이며, 정밀도와 직선성이 매우 우수합니다.", 218),
+        makeQ(4, "고빈출 기출", "온도가 상승하면 전기저항값이 급격히 감소하는 부(-)의 온도계수를 갖는 반도체 온도센서는?", "NTC 서미스터", ["PTC 서미스터", "Pt100 측온저항체", "K형 열전대"], "NTC(Negative Temperature Coefficient) 서미스터는 감도가 높아 정밀 온도 제어에 많이 쓰입니다.", 219),
+        makeQ(4, "고빈출 기출", "2상 스테핑 모터의 회전자 잇수가 50개일 때, 1상 여자 방식의 기본 스텝 각도는 몇 도(°)인가?", "1.8°", ["0.9°", "3.6°", "7.2°"], "기본 스텝각 θ = 360° / (2 × 상수 × 회전자잇수) = 360° / (2 × 2 × 50) = 1.8°입니다.", 220),
+        makeQ(4, "고빈출 기출", "3상 유도전동기의 회전 방향을 반대로 바꾸는 가장 간단한 방법은?", "3상 전원선 중 임의의 2선을 서로 바꾸어 연결한다", ["전원 주파수를 60Hz에서 50Hz로 낮춘다", "3선을 모두 한 칸씩 옮겨 연결한다", "전압을 절반으로 낮춘다"], "3상 전원의 R, S, T 중 2선의 상순을 바꾸면 회전자계의 회전 방향이 반대가 됩니다.", 221),
+        makeQ(4, "고빈출 기출", "3상 유도전동기의 속도를 넓은 범위에서 효율적으로 제어하기 위해 주파수와 전압을 동시에 제어하는 장치는?", "인버터(VVVF)", ["컨버터", "변압기", "리액터"], "인버터는 V/f 일정 제어(VVVF)를 통해 유도전동기의 토크를 유지하면서 속도를 자유롭게 조절합니다.", 222),
+        makeQ(4, "고빈출 기출", "직류 전동기에서 기계적인 정류자와 브러시를 없애고 전자식 정류 회로를 사용하여 수명이 긴 모터는?", "BLDC 모터(브러시리스 DC 모터)", ["직류 직권 전동기", "단상 유도전동기", "스텝 모터"], "BLDC 모터는 브러시 마모가 없어 유지보수가 쉽고 소음이 적으며 고속 회전과 정밀 제어가 가능합니다.", 223),
+        makeQ(4, "고빈출 기출", "기계적 접촉에 의해 액추에이터가 작동하여 전기 접점을 개폐하는 위치 검출 센서는?", "리미트 스위치", ["근접 스위치", "광전 스위치", "초음파 스위치"], "리미트 스위치는 검출 물체가 롤러나 레버를 직접 눌러 접점을 전환하는 접촉식 센서입니다.", 224),
+        makeQ(4, "고빈출 기출", "전원이 차단되어도 현재 위치 데이터를 잃어버리지 않아 원점 복귀 작업이 필요 없는 엔코더는?", "앱솔루트(절대형) 엔코더", ["인크리멘털(증분형) 엔코더", "타코 제너레이터", "리드 스위치"], "앱솔루트 엔코더는 각 회전 각도마다 고유한 디지털 코드가 부여되어 전원 재투입 시 바로 위치를 알 수 있습니다.", 225),
+        makeQ(4, "고빈출 기출", "유도형 근접센서에서 검출 거리가 가장 길게 나오는 기준 검출 금속은?", "철(연강, SS400)", ["알루미늄", "구리", "황동"], "유도형 근접센서는 자성체인 철(연강)에 대해 정격 검출 거리가 100% 나오며, 비자성 금속(알루미늄·구리)은 거리가 짧아집니다.", 226),
+        makeQ(4, "고빈출 기출", "3상 농형 유도전동기의 기동 전류를 줄이기 위해 기동 시 Y결선, 운전 시 Δ결선으로 전환하는 기동법은?", "Y-Δ(와이-델타) 기동법", ["전전압 직입 기동법", "2차 저항 기동법", "극수 변환 기동법"], "Y결선으로 기동하면 상전압이 1/√3로 줄어 기동 전류와 기동 토크가 전전압 기동의 1/3로 감소합니다.", 227),
+
+        // [자주 출제 3점]
+        makeQ(3, "자주 출제 기출", "로터리 엔코더의 3가지 출력 신호 중 1회전마다 1개의 펄스를 출력하여 원점 기준 신호로 쓰이는 것은?", "Z상", ["A상", "B상", "U상"], "A상과 B상은 회전량과 방향 검출에 쓰이고, Z상은 1회전당 1펄스를 내보내 기준점(원점) 검출에 사용됩니다.", 228),
+        makeQ(3, "자주 출제 기출", "초음파 센서 바로 앞부분에서 송신파와 수신파가 겹쳐 물체를 검출할 수 없는 영역은?", "불감대(Dead Zone)", ["검출 영역", "히스테리시스 구간", "응답 주파수 구간"], "초음파 센서는 진동자의 잔향 때문에 센서 전면 바로 앞 일정 거리 이내에 불감대가 존재합니다.", 229),
+        makeQ(3, "자주 출제 기출", "직류 전동기의 속도 제어 방법 중 정출력 제어에 해당하며 기저 속도 이상으로 고속 운전할 때 쓰는 제어는?", "계자 제어법", ["전기자 전압 제어법", "전기자 저항 제어법", "극수 변환 제어법"], "직류전동기 속도 N ∝ (V - IaRa) / Φ 이므로 계자 자속(Φ)을 줄이면 속도가 증가합니다.", 230),
+        makeQ(3, "자주 출제 기출", "기동 토크가 매우 크지만 무부하 운전 시 회전수가 위험할 정도로 급상승하는 직류 전동기는?", "직류 직권 전동기", ["직류 분권 전동기", "직류 복권 전동기", "영구자석형 DC 모터"], "직류 직권 전동기는 토크가 전류의 제곱에 비례해 크레인·전철에 쓰이나 무부하 운전은 금지됩니다.", 231),
+        makeQ(3, "자주 출제 기출", "근접센서에서 검출 물체가 접근해 동작(ON)하는 거리와 멀어져 복귀(OFF)하는 거리의 차이를 무엇이라 하는가?", "응차(히스테리시스)", ["불감대", "정격 검출 거리", "응답 시간"], "응차(Hysteresis)가 있어야 검출 경계 부근의 미세한 진동에 의한 채터링(떨림) 오동작을 방지할 수 있습니다.", 232),
+        makeQ(3, "자주 출제 기출", "화이버(광섬유) 광전센서의 가장 큰 장점은?", "협소한 공간이나 고온·고전압 환경에서도 검출부를 설치할 수 있다", ["검출 거리가 수백 미터에 달한다", "전원 공급 없이 영구 동작한다", "금속 내부의 균열을 투시한다"], "광섬유 케이블은 소형이고 전자기 노이즈 영향을 받지 않아 좁은 설비 틈새에 검출 헤드만 배치할 수 있습니다.", 233),
+        makeQ(3, "자주 출제 기출", "홀 소자(Hall Sensor)가 감지하는 물리량은?", "자기장(자속 밀도)", ["적외선 파장", "초음파 진동수", "대기압 변화"], "홀 소자는 전류가 흐르는 반도체에 수직으로 자기장을 가하면 전압이 발생하는 홀 효과를 이용합니다.", 234),
+        makeQ(3, "자주 출제 기출", "직류 출력형 2선식 근접센서 배선 시 주의해야 할 사항으로 옳은 것은?", "반드시 부하(릴레이 또는 PLC 입력)를 직렬로 연결해야 한다", ["전원선(+,-)에 부하 없이 직접 연결한다", "교류 220V 전원에만 연결한다", "접지선에만 단독으로 연결한다"], "2선식 센서를 부하 없이 전원에 직결하면 내부 스위칭 소자가 과전류로 즉시 파손됩니다.", 235),
+        makeQ(3, "자주 출제 기출", "3선식 DC 센서에서 출력 방식 중 부하가 (+)전원과 출력선 사이에 연결되어 전류가 센서로 흘러 들어가는 방식은?", "NPN 출력(싱크 출력)", ["PNP 출력(소스 출력)", "릴레이 접점 출력", "트라이액 출력"], "NPN 출력은 출력 트랜지스터 ON 시 전류가 센서 쪽으로 들어오며, 한국·일본 설비에서 널리 사용됩니다.", 236),
+        makeQ(3, "자주 출제 기출", "1회전당 1000펄스(1000 P/R)를 출력하는 엔코더가 1분간 300회전할 때 1초당 출력 펄스 주파수는?", "5 kHz (5000 Hz)", ["300 Hz", "1000 Hz", "300 kHz"], "초당 회전수 = 300 / 60 = 5 rps이므로, 1초당 펄스 수 = 5 × 1000 = 5000 Hz (5kHz)입니다.", 237),
+        makeQ(3, "자주 출제 기출", "2극(P=2), 60Hz 3상 유도전동기의 동기속도는 몇 rpm인가?", "3600 rpm", ["1800 rpm", "1200 rpm", "7200 rpm"], "Ns = 120 × 60 / 2 = 3600 rpm입니다.", 238),
+        makeQ(3, "자주 출제 기출", "스테핑 모터의 1스텝 각도가 1.8°일 때, 축을 정확히 1회전(360°) 시키려면 몇 개의 펄스를 주어야 하는가?", "200 펄스", ["100 펄스", "180 펄스", "360 펄스"], "필요 펄스 수 = 360° / 1.8° = 200 펄스입니다.", 239),
+        makeQ(3, "자주 출제 기출", "단상 유도전동기 중 기동 권선과 주 권선 사이에 진상용 콘덴서를 직렬 연결해 기동 토크를 높인 전동기는?", "콘덴서 기동형 단상 유도전동기", ["셰이딩 코일형 전동기", "반발 기동형 전동기", "동기 전동기"], "단상 유도전동기는 자체 기동 토크가 없으므로 콘덴서 등으로 위상차를 만들어 회전자계를 형성합니다.", 240)
+      ];
+
+      const extraSensor = [
+        [2, "압전 소자(Piezoelectric Element)의 압전 효과를 이용한 센서는?", "가속도·진동 센서 및 초음파 진동자", ["광전 스위치", "리드 스위치", "바이메탈 스위치"], "압전 소자는 기계적 압력을 가하면 전압이 발생하고, 전압을 가하면 진동하는 성질을 가집니다."],
+        [2, "로드셀(Load Cell)의 주된 측정 대상 물리량은?", "무게(질량) 및 하중", ["조도(밝기)", "습도", "회전 각속도"], "로드셀은 탄성체에 스트레인 게이지를 부착하여 무게나 인장·압축 하중을 전기 신호로 변환합니다."],
+        [2, "실드형(차폐형) 유도형 근접센서와 비실드형 근접센서의 차이점으로 옳은 것은?", "실드형은 센서 헤드를 금속에 매립하여 설치할 수 있다", ["비실드형은 금속에 완전히 매립해도 오동작하지 않는다", "실드형은 비실드형보다 검출 거리가 3배 길다", "비실드형은 액체만 검출한다"], "실드형은 자속이 정면으로만 집중되어 금속 브래킷에 매립(Flush) 설치가 가능합니다."],
+        [2, "포토인터럽터(Photo Interrupter)의 구조와 용도로 가장 적절한 것은?", "홈(슬롯) 사이에 투·수광기가 마주 보며 회전 원판의 펄스나 원점을 검출", ["10m 떨어진 물체를 검출", "고온 용광로 내부 온도 측정", "공압 배관의 유량 측정"], "포토인터럽터는 ㄷ자형 홈 안으로 차광판이 통과할 때 빛을 차단하여 원점이나 회전수를 검출합니다."],
+        [2, "타코 제너레이터(Tacho Generator)가 측정하는 물리량은?", "회전 속도(rpm)", ["절대 회전 각도", "주변 온도", "작동유 압력"], "타코 제너레이터는 회전 속도에 비례하는 아날로그 전압을 발생시키는 속도 검출용 소형 발전기입니다."],
+        [2, "서보 모터 시스템의 3대 핵심 구성 요소에 해당하지 않는 것은?", "공기 압축기(컴프레서)", ["서보 모터 본체", "서보 드라이버(앰프)", "위치·속도 검출기(엔코더)"], "서보 시스템은 제어기(PLC/모션컨트롤러), 서보 드라이버, 서보 모터, 엔코더로 구성됩니다."],
+        [2, "서보 제어에서 지령 펄스 위치와 실제 엔코더 피드백 위치의 차이를 저장하는 드라이버 내부 레지스터는?", "편차 카운터", ["링 카운터", "프로그램 카운터", "시프트 레지스터"], "편차 카운터의 잔류 펄스가 0이 될 때까지 서보 모터가 구동되어 정확한 위치 결정이 이루어집니다."],
+        [2, "스테핑 모터의 여자 방식 중 1상 여자와 2상 여자를 번갈아 수행하여 스텝 각도를 절반(0.9°)으로 줄이는 방식은?", "1-2상 여자 방식", ["1상 여자 방식", "2상 여자 방식", "단상 전파 방식"], "1-2상 여자 방식(하프 스텝)은 분해능을 2배로 높이고 진동을 줄여줍니다."],
+        [2, "스테핑 모터에 마이크로 스텝(Micro-step) 구동을 적용하는 주된 목적은?", "기본 스텝각을 세분화하여 저속 진동을 줄이고 정밀도를 높이기 위해", ["최대 출력 토크를 10배 키우기 위해", "전원 전압을 교류로 바꾸기 위해", "엔코더 배선을 제거하기 위해"], "마이크로 스텝은 각 상의 전류를 정현파 형태로 세밀하게 제어해 부드러운 회전과 고분해능을 얻습니다."],
+        [2, "유도전동기에서 회전자 도체를 비스듬히 경사지게(스큐, Skew) 제작하는 이유는?", "기동 시 고조파에 의한 소음과 진동(코깅)을 줄이기 위해", ["회전 속도를 2배로 높이기 위해", "슬립을 50% 이상으로 키우기 위해", "전원 주파수를 바꾸기 위해"], "농형 회전자의 슬롯을 비스듬히 만들면 자기적 맥동과 소음이 감소합니다."],
+        [2, "3상 유도전동기의 비례추이 특성을 이용하여 속도 제어를 할 수 있는 전동기는?", "권선형 유도전동기", ["농형 유도전동기", "영구자석 동기전동기", "스테핑 모터"], "권선형 유도전동기는 슬립링을 통해 2차 저항을 가감하여 기동 토크와 속도를 조절할 수 있습니다."],
+        [2, "직류 전동기의 전기자 반작용을 방지하기 위해 주 자극 사이에 설치하는 보조 자극은?", "보극(Interpole) 및 보상권선", ["슬립링", "브러시 홀더", "원심 스위치"], "보극과 보상권선은 전기자 전류에 의한 자속 왜곡을 상쇄하여 정류 불꽃을 방지합니다."],
+        [2, "센서의 정특성 중 입력 변화량에 대한 출력 변화량의 비율(기울기)을 무엇이라 하는가?", "감도(Sensitivity)", ["직선성(Linearity)", "히스테리시스", "불감대"], "감도가 클수록 작은 입력 변화에도 출력 신호가 크게 변합니다."],
+        [2, "센서의 정특성 중 입력-출력 특성 곡선이 이상적인 직선에서 벗어나는 정도를 나타내는 지표는?", "직선성(Linearity)", ["분해능", "응답 시간", "수명"], "직선성이 좋을수록 보정 연산이 간단해지고 전 측정 범위에서 오차가 적습니다."],
+        [2, "디지털 센서나 AD 변환기에서 식별할 수 있는 최소 입력 변화량을 뜻하는 용어는?", "분해능(Resolution)", ["ヒ스테리시스", "드리프트", "절연내력"], "분해능이 높을수록 미세한 위치나 물리량 변화를 정밀하게 구분할 수 있습니다."],
+        [2, "아날로그 센서의 표준 전류 출력 신호로 산업 현장에서 노이즈에 강해 가장 많이 쓰이는 범위는?", "DC 4 ~ 20 mA", ["DC 0 ~ 1 mA", "AC 0 ~ 100 A", "DC 100 ~ 500 mA"], "4~20mA 신호는 전류 전송이므로 배선 길이에 따른 전압 강하 영향이 적고, 0mA일 때 단선 감지가 가능합니다."],
+        [2, "온도가 일정한 기준값에 도달하면 두 금속의 열팽창 계수 차이로 휘어져 접점을 개폐하는 소자는?", "바이메탈(Bimetal)", ["열전대", "서미스터", "포토커플러"], "바이메탈은 열팽창률이 다른 두 금속판을 접합한 것으로 열동형 과부하 계전기(EOCR/THR) 등에 쓰입니다."],
+        [2, "광전센서에서 거울이나 스테인리스처럼 반짝이는 경면체를 회귀반사형으로 검출할 때 오동작을 막는 기능은?", "편광 필터(MSR 기능)", ["적외선 증폭 기능", "초음파 변조 기능", "자기 차폐 기능"], "편광 필터가 내장된 회귀반사형 센서는 전용 반사판에서 편광면이 90° 회전한 빛만 받아들여 경면체 오검출을 막습니다."],
+        [2, "리미트 스위치의 액추에이터 종류 중 한쪽 방향에서 올 때만 동작하고 반대 방향 통과 시 헛도는 레버는?", "원웨이 롤러 레버", ["플런저형", "와이어 스프링형", "포크 레버형"], "원웨이 롤러 레버는 왕복 운동하는 기구에서 특정 방향 이동 시에만 신호를 출력할 때 유용합니다."],
+        [2, "전동기의 명판에 표기된 '절연 등급 B종'의 최고 허용 온도는 몇 ℃인가?", "130℃", ["90℃", "105℃", "155℃"], "전동기 절연 등급별 최고 허용 온도는 Y(90℃), A(105℃), E(120℃), B(130℃), F(155℃), H(180℃)입니다."],
+        [1, "광전센서 배선 색상 규격(IEC)에서 갈색(Brown) 선과 청색(Blue) 선이 연결되는 극성은?", "갈색: 전원(+), 청색: 전원(0V / -)", ["갈색: 출력선, 청색: 전원(+)", "갈색: 접지, 청색: 출력선", "갈색: 전원(-), 청색: 전원(+)"], "산업용 3선식 센서의 표준 배선 색상은 갈색(+V), 청색(0V), 흑색(출력 OUT)입니다."],
+        [1, "3선식 센서의 표준 배선 색상 중 '흑색(Black)' 선의 역할은?", "제어 출력선(OUT)", ["직류 전원(+24V)", "직류 전원(0V)", "프레임 접지(FG)"], "갈색(+24V), 청색(0V), 흑색(출력)은 자동화 설비 배선의 기본 상식입니다."],
+        [1, "적외선(IR) 광전센서와 비교한 적색 LED 광전센서의 장점은?", "광점(스폿)이 눈에 보여 광축 정렬과 위치 조정이 쉽다", ["검출 거리가 100배 길다", "방수 등급이 필요 없다", "전력을 전혀 소모하지 않는다"], "적색 가시광 LED는 빛의 위치가 육안으로 확인되므로 센서 설치 및 광축 세팅이 편리합니다."],
+        [1, "유도형 근접센서의 검출 코일 앞에 금속 물체가 접근하면 발진 진폭은 어떻게 변하는가?", "와전류 손실로 인해 발진 진폭이 감쇠하거나 정지한다", ["발진 진폭이 10배 커진다", "주파수가 0Hz로 고정된다", "열전대가 가열된다"], "금속 접근 시 와전류에 의해 에너지가 소모되어 발진이 멈추면 출력 회로가 동작합니다."],
+        [1, "정전용량형 근접센서에 감도 조정 볼륨(트리머)이 달려 있는 주된 이유는?", "검출 물체의 유전율과 주변 환경에 맞춰 검출 거리를 조절하기 위해", ["전원 전압을 220V로 바꾸기 위해", "모터 회전 방향을 바꾸기 위해", "초음파 주파수를 높이기 위해"], "정전용량형 센서는 물체의 유전율(수분 함량 등)에 따라 감도가 다르므로 감도 볼륨으로 미세 조정합니다."],
+        [1, "자석의 N극과 S극 방향(극성)까지 구별하여 검출할 수 있는 자기 센서는?", "양극성 홀 센서(Hall IC)", ["단순 리드 스위치", "유도형 근접센서", "확산반사형 광전센서"], "일반 리드 스위치는 극성을 가리지 않지만, 래치형 홀 IC는 N극과 S극을 구분하여 동작·복귀합니다."],
+        [1, "바코드 리더기나 비전(Vision) 카메라 센서가 자동화 라인에서 수행하는 주된 역할은?", "제품의 불량 검사, 위치 보정, 이력 추적(패턴 인식)", ["실린더에 압축공기 공급", "전동기 주회로 차단", "작동유 냉각"], "비전 센서는 카메라로 영상을 촬영해 치수, 외관 불량, 문자, QR코드를 고속 판별합니다."],
+        [1, "유량 센서 중 도전성 액체(물, 산·알칼리 등)가 자기장을 통과할 때 유도기전력이 발생하는 원리를 이용한 센서는?", "전자 유량계", ["터빈 유량계", "차압 유량계", "면적식 유량계"], "전자 유량계는 패러데이의 전자유도 법칙을 이용하며 배관 내 장애물이 없어 압력 손실이 거의 없습니다."],
+        [1, "레벨(수위) 센서 중 탱크 내부의 액체 부력에 의해 뜨는 부자(Float)의 위치로 수위를 검출하는 센서는?", "플로트 스위치", ["로드셀", "스트레인 게이지", "타코 제너레이터"], "플로트 스위치는 구조가 간단하고 신뢰성이 높아 탱크의 상·하한 수위 경보에 널리 쓰입니다."],
+        [1, "인크리멘털(증분형) 엔코더에서 출력 펄스 수를 4배로 정밀하게 카운트하는 기법은?", "4체배 회로(A·B상 상승·하강 에지 모두 검출)", ["전압 4배 증폭 회로", "전원 4중화 회로", "기어 4단 감속"], "A상과 B상의 상승 에지와 하강 에지를 모두 카운트하면 엔코더 원판의 4배 분해능을 얻을 수 있습니다."],
+        [1, "서보 모터의 제동 방식 중 전원 차단이나 비상 정지 시 모터 권선을 저항에 단락시켜 급정지시키는 방식은?", "다이나믹 브레이크(발전 제동)", ["회생 제동", "역상 제동", "유압 디스크 제동"], "다이나믹 브레이크는 서보 알람이나 비상 정지 시 관성에 의한 오버런을 줄이기 위해 내장되어 있습니다."],
+        [1, "동기전동기의 특징으로 옳은 것은?", "부하가 변해도 동기속도로 일정하게 회전한다", ["슬립이 항상 10% 이상 발생한다", "자체 기동 토크가 매우 크다", "직류 전원으로만 구동된다"], "동기전동기는 전원 주파수와 극수에 의해 결정되는 동기속도(Ns)로 정확히 회전합니다."],
+        [1, "단상 셰이딩 코일형 유도전동기의 회전 방향에 대한 설명으로 옳은 것은?", "주 자극부에서 셰이딩 코일이 감긴 쪽으로 회전한다", ["셰이딩 코일 반대쪽으로 회전한다", "전원 극성을 바꾸면 역회전한다", "회전하지 않고 진동만 한다"], "셰이딩 코일형 모터는 구조상 회전 방향이 고정되어 있어 소형 팬이나 펌프에 주로 사용됩니다."],
+        [1, "전동기의 회전축에 직접 연결하여 감속비를 얻고 출력 토크를 증대시키는 장치는?", "감속기(Reducer / Gearhead)", ["증폭기", "정류기", "변압기"], "모터는 고속·저토크 특성이므로 감속기를 부착해 속도를 낮추고 필요한 구동 토크를 확보합니다."],
+        [1, "유성 기어(Planetary Gear) 감속기의 장점으로 옳지 않은 것은?", "입력축과 출력축이 서로 직각으로 꺾인다", ["입·출력축이 동일 축선상에 있어 콤팩트하다", "작은 크기로 큰 감속비와 고토크 전달이 가능하다", "백래시가 작아 서보 모터용 감속기로 적합하다"], "유성 기어 감속기는 입력축과 출력축이 일직선상에 배치되며 동력 분산으로 강성이 높습니다."],
+        [1, "전동기의 절연저항을 측정할 때 사용하는 계측기는?", "메거(절연저항계)", ["후크온 미터(클램프 미터)", "오실로스코프", "주파수 카운터"], "메거(Megger)는 직류 고전압을 인가해 권선과 외함 사이의 절연저항을 MΩ 단위로 측정합니다."],
+        [1, "운전 중인 전동기 전선의 피복을 벗기지 않고 전류를 측정할 때 사용하는 계측기는?", "클램프 미터(후크온 미터)", ["메거", "휘트스톤 브리지", "조도계"], "클램프 미터는 전류 주변의 자기장을 변류기(CT) 원리로 감지해 활선 상태에서 전류를 측정합니다."],
+        [1, "광전센서의 투광기에서 외부 태양광이나 형광등 불빛에 의한 오동작을 막기 위해 사용하는 기술은?", "변조광 방식(특정 주파수로 펄스 점등)", ["직류 연속 점등 방식", "백열전구 조명 방식", "자외선 차단 필름"], "투광기 LED를 특정 주파수로 점멸(변조)시키고 수광기에서 해당 주파수만 필터링하여 외란광을 차단합니다."],
+        [1, "세이프티 라이트 커튼(안전 광전센서)의 주된 설치 목적은?", "작업자의 신체 일부가 위험 구역에 진입 시 기계를 즉시 정지시키기 위해", ["제품의 색상을 분류하기 위해", "공압 실린더의 속도를 높이기 위해", "작업장의 조명을 밝히기 위해"], "라이트 커튼은 다수의 광축을 커튼처럼 형성해 손이나 몸이 닿으면 안전 릴레이를 통해 설비를 정지시킵니다."],
+        [1, "센서의 응답 시간(Response Time)이 짧다는 것의 의미로 옳은 것은?", "고속으로 이동하는 물체도 놓치지 않고 빠르게 검출할 수 있다", ["검출 거리가 매우 짧다", "소비 전력이 매우 크다", "수명이 짧다"], "고속 자동화 라인에서는 물체 통과 시간이 짧으므로 응답 시간이 빠른 센서를 선정해야 합니다."],
+        [1, "자기유도형 근접센서의 검출 거리에 영향을 주는 요인이 아닌 것은?", "검출 물체의 색상(흰색/검은색)", ["검출 물체의 재질(철/알루미늄)", "검출 물체의 크기와 두께", "주변 금속물의 존재 여부"], "유도형 근접센서는 물체의 색상이나 투명도와 무관하게 금속의 재질·크기·두께에 영향을 받습니다."],
+        [1, "광전센서의 수광량 여유도를 나타내는 '입광 여유도'가 높을수록 좋은 이유는?", "먼지 오염이나 광축 틀어짐이 생겨도 안정적으로 검출할 수 있어서", ["센서 크기가 작아져서", "배선 가닥 수가 줄어들어서", "전압을 높일 수 있어서"], "현장의 분진이나 진동을 고려해 입광 여유도가 충분한 센서를 선정해야 오동작이 줄어듭니다."],
+        [1, "초음파 센서가 검출하기 어려운 대상 물체는?", "솜, 스펀지, 펠트처럼 음파를 흡수하는 부드러운 재질", ["유리판", "금속 블록", "수면(액체)"], "초음파는 단단한 고체나 액체 표면에서는 잘 반사되지만, 흡음재(스펀지 등)에서는 반사파가 약해집니다."],
+        [1, "리드 스위치(오토 스위치) 배선 시 극성(+,-)을 반대로 연결하면 어떻게 되는가? (LED 표시등 내장형 기준)", "접점은 동작할 수 있으나 내장 LED 표시등이 켜지지 않는다", ["공압 실린더가 폭발한다", "전원 트랜스가 소손된다", "항상 ON 상태로 고착된다"], "LED 표시등 내장형 2선식 리드 스위치는 다이오드 극성이 있으므로 갈색(+), 청색(-)을 맞춰야 LED가 점등됩니다."],
+        [1, "전동기의 역회전 방지를 위해 주회로 전자접촉기(MC1, MC2) 사이에 구성하는 보호 회로는?", "인터록 회로(Interlock)", ["플리커 회로", "자기유지 회로", "타이머 지연 회로"], "정회전 접촉기와 역회전 접촉기가 동시에 투입되면 전원 단락이 발생하므로 반드시 인터록 회로를 구성합니다."],
+        [1, "전동기 과부하 보호를 위해 전자접촉기(MC) 아래에 설치하여 과전류 시 보조접점을 동작시키는 기기는?", "열동형 과부하 계전기(THR) 또는 전자식 과전류 계전기(EOCR)", ["누전차단기(ELB)", "배선용 차단기(MCCB)", "변압기(TR)"], "THR과 EOCR은 전동기의 과부하 및 결상 시 제어회로를 차단해 전동기 소손을 방지합니다."],
+        [1, "리졸버(Resolver) 센서의 특징으로 옳은 것은?", "권선형 회전 위치 센서로 고온·진동·분진 등 열악한 환경에 매우 강하다", ["광학식 유리 원판을 사용해 충격에 약하다", "직류 저항 변화만 출력한다", "액체 레벨만 측정한다"], "리졸버는 광학 소자가 없는 변압기 원리의 회전 위치 센서로 자동차·중공업 서보 모터에 쓰입니다."],
+        [1, "회전체의 각속도(회전 기울기 변화율)를 측정하여 로봇이나 드론의 자세 제어에 쓰이는 센서는?", "자이로 센서(Gyro Sensor)", ["조도 센서", "가스 센서", "유량 센서"], "자이로 센서는 코리올리 힘 등을 이용해 각속도를 검출합니다."]
+      ];
+
+      extraSensor.forEach((item, i) => {
+        list.push(makeQ(item[0], "핵심 개념·응용", item[1], item[2], item[3], item[4], 300 + i));
+      });
+
+      return list.sort((a, b) => b.freq - a.freq);
+    }
+
+    function buildAutoQuestions() {
+      const list = [
+        // [최다 빈출 5점]
+        makeQ(5, "최다 빈출 기출", "PLC의 3대 주요 구성 요소로 옳게 짝지어진 것은?", "입력부, 연산처리부(CPU), 출력부", ["공압부, 유압부, 윤활부", "변압부, 정류부, 축전부", "감속부, 전달부, 제동부"], "PLC는 외부 스위치·센서 신호를 받는 입력부, 프로그램을 실행하는 연산처리부(CPU), 부하를 구동하는 출력부로 구성됩니다.", 401),
+        makeQ(5, "최다 빈출 기출", "시퀀스 제어에서 한 번 누른 기동 버튼에서 손을 떼어도 계속 동작 상태를 유지하게 하는 회로는?", "자기유지 회로", ["인터록 회로", "플리커 회로", "일치 회로"], "자기유지 회로는 누름버튼(a접점)과 병렬로 출력 릴레이의 a접점을 연결하여 구성합니다.", 402),
+        makeQ(5, "최다 빈출 기출", "두 개의 회로가 동시에 동작하지 않도록 서로의 b접점을 상대방 회로에 직렬로 연결하는 회로는?", "인터록(Interlock) 회로", ["자기유지 회로", "직렬 AND 회로", "타이머 지연 회로"], "정·역회전 제어나 우선 회로에서 동시 투입에 의한 단락·충돌을 막기 위해 인터록 회로를 사용합니다.", 403),
+        makeQ(5, "최다 빈출 기출", "10진수 '13'을 2진수로 올바르게 변환한 값은?", "1101(2)", ["1011(2)", "1110(2)", "1001(2)"], "13 = 8 + 4 + 0 + 1 = 1×2³ + 1×2² + 0×2¹ + 1×2⁰ = 1101(2)입니다.", 404),
+        makeQ(5, "최다 빈출 기출", "2진수 '10110(2)'을 10진수로 변환한 값은?", "22", ["18", "20", "26"], "16 + 0 + 4 + 2 + 0 = 22입니다.", 405),
+        makeQ(5, "최다 빈출 기출", "입력 A와 B가 서로 다를 때만 출력이 '1'이 되고, 같을 때는 '0'이 되는 논리 게이트는?", "XOR(배타적 OR) 게이트", ["AND 게이트", "NAND 게이트", "NOR 게이트"], "XOR 게이트는 두 입력이 서로 다를 때(0·1 또는 1·0) 1을 출력하며 가산기와 비교기에 쓰입니다.", 406),
+        makeQ(5, "최다 빈출 기출", "PLC 입력부에 주로 사용되며 외부 고전압 노이즈로부터 내부 CPU 회로를 광학적으로 절연하는 소자는?", "포토커플러(Photo Coupler)", ["트라이액", "제너 다이오드", "서미스터"], "포토커플러는 전기 신호를 빛으로 변환해 전달함으로써 입력측과 내부 논리회로를 전기적으로 절연합니다.", 407),
+        makeQ(5, "최다 빈출 기출", "20Ω과 30Ω의 저항을 병렬로 연결했을 때 합성저항은 몇 Ω인가?", "12Ω", ["10Ω", "25Ω", "50Ω"], "병렬 합성저항 R = (20 × 30) / (20 + 30) = 600 / 50 = 12Ω입니다.", 408),
+        makeQ(5, "최다 빈출 기출", "피드백 제어계에서 제어량을 목표값과 비교하기 위해 검출부에서 보내온 신호를 비교부에 되돌려 보내는 동작은?", "피드백(Feedback, 되먹임)", ["피드포워드", "시퀀스", "인터럽트"], "피드백 제어는 목표값과 검출된 제어량을 비교해 편차(오차)를 0으로 만들도록 조작량을 조절합니다.", 409),
+        makeQ(5, "최다 빈출 기출", "수평면 내의 고속 조립·삽입 작업에 특화된 4축 관절형 산업용 로봇은?", "스카라(SCARA) 로봇", ["직교좌표형 로봇", "원통좌표형 로봇", "극좌표형 로봇"], "SCARA 로봇은 수평 방향으로는 유연하고 수직 방향으로는 강성이 커 전자부품 조립과 픽앤플레이스에 많이 쓰입니다.", 410),
+        makeQ(5, "최다 빈출 기출", "드모르간의 정리(De Morgan's Theorem)에 따라 (A + B)'와 같은 논리식은?", "A' · B'", ["A' + B'", "A · B", "A + B"], "드모르간 정리에 의해 논리합의 부정은 각 변수의 부정의 논리곱과 같습니다: (A+B)' = A'·B'.", 411),
+        makeQ(5, "최다 빈출 기출", "PLC 출력 모듈 종류 중 교류(AC) 및 직류(DC) 부하를 모두 구동할 수 있으나 수명과 응답속도에 제한이 있는 출력은?", "릴레이 출력", ["트랜지스터 출력", "트라이액 출력", "아날로그 전압 출력"], "릴레이 출력은 AC/DC 겸용이나 기계적 접점이 있어 수명이 제한되고, 트랜지스터는 DC 전용 고속 스위칭, 트라이액은 AC 전용입니다.", 412),
+
+        // [고빈출 4점]
+        makeQ(4, "고빈출 기출", "소품종 대량생산에 가장 적합하며 전용 기계를 라인 형태로 배치한 자동화 방식은?", "고정 자동화(Fixed Automation)", ["프로그램 자동화", "유연 자동화(FMS)", "수동 조립 라인"], "고정 자동화는 초기 투자비가 높고 제품 변경이 어렵지만 생산 속도가 가장 빠르고 단가가 낮습니다.", 413),
+        makeQ(4, "고빈출 기출", "다품종 변량생산(중·소량 생산)에 적합하며 설비 변경 없이 다양한 제품을 유연하게 생산하는 시스템은?", "FMS(유연생산시스템)", ["고정 자동화", "전용 트랜스퍼 머신", "단능기 라인"], "FMS(Flexible Manufacturing System)는 CNC 공작기계, 로봇, 자동창고(AS/RS), AGV를 컴퓨터로 통합 제어합니다.", 414),
+        makeQ(4, "고빈출 기출", "PLC가 입력 상태를 읽고, 프로그램을 처음부터 끝까지 연산한 뒤, 출력 상태를 갱신하는 1주기의 시간은?", "스캔 타임(Scan Time)", ["데드 타임", "리드 타임", "홀드 타임"], "PLC는 '입력 읽기 → 프로그램 연산 → 출력 쓰기 → 자기진단' 과정을 주기적으로 반복합니다.", 415),
+        makeQ(4, "고빈출 기출", "일정한 시간 간격으로 램프나 부저가 켜졌다 꺼졌다를 반복하게 만드는 시퀀스 회로는?", "플리커(Flicker) 회로", ["자기유지 회로", "인터록 회로", "정역 운전 회로"], "플리커 회로는 2개의 타이머를 조합해 경보등 점멸이나 주기적 동작을 구현합니다.", 416),
+        makeQ(4, "고빈출 기출", "온딜레이 타이머(ON-Delay Timer)의 동작 원리로 옳은 것은?", "코일에 전원이 인가된 후 설정 시간이 지나면 접점이 동작한다", ["전원이 인가되자마자 접점이 동작한다", "전원이 차단된 후 설정 시간이 지나면 복귀한다", "전원 인가와 무관하게 계속 점멸한다"], "온딜레이 타이머는 입력 신호가 들어온 뒤 설정 시간(T) 경과 후 한시 접점이 전환됩니다.", 417),
+        makeQ(4, "고빈출 기출", "16진수 '2F(16)'를 10진수로 변환한 값은?", "47", ["31", "45", "62"], "16진수 F는 15이므로, 2 × 16 + 15 = 32 + 15 = 47입니다.", 418),
+        makeQ(4, "고빈출 기출", "10진수의 각 자릿수를 4비트의 2진수로 표현하는 코드로, 0~9까지만 사용하는 코드는?", "BCD 코드(8421 코드)", ["그레이 코드", "해밍 코드", "유니코드"], "BCD(Binary Coded Decimal) 코드는 10진수 한 자리를 4비트 2진수(0000~1001)로 나타냅니다.", 419),
+        makeQ(4, "고빈출 기출", "전압 24V가 인가된 회로에 120Ω의 저항이 연결되어 있을 때 흐르는 전류는?", "0.2A (200mA)", ["0.05A", "0.5A", "5A"], "옴의 법칙 I = V / R = 24 / 120 = 0.2A (200mA)입니다.", 420),
+        makeQ(4, "고빈출 기출", "다이오드(Diode)의 가장 대표적인 전기적 특성은?", "한쪽 방향으로만 전류를 흘리는 정류 작용", ["교류 전압을 10배 승압하는 작용", "전류에 비례해 저항이 증가하는 작용", "자기장을 발생시켜 철편을 당기는 작용"], "PN 접합 다이오드는 애노드(+)에서 캐소드(-) 방향으로만 전류를 통과시킵니다.", 421),
+        makeQ(4, "고빈출 기출", "산업용 로봇의 손목 끝에 부착되어 물체를 잡거나 용접·도장 등 실제 작업을 수행하는 기구는?", "엔드 이펙터(End Effector / 그리퍼)", ["티칭 펜던트", "서보 앰프", "베이스 프레임"], "엔드 이펙터는 작업 목적에 따라 흡착 패드, 공압 그리퍼, 용접 토치 등으로 교체해 장착합니다.", 422),
+        makeQ(4, "고빈출 기출", "작업자가 로봇을 직접 조작하여 목표 위치와 경로를 메모리에 기억시키는 휴대용 조작기는?", "티칭 펜던트(Teaching Pendant)", ["컨트롤 패널", "인버터", "릴레이 보드"], "티칭 펜던트는 안전을 위해 데드맨 스위치(3위치 인에이블 스위치)와 비상정지 버튼을 갖추고 있습니다.", 423),
+        makeQ(4, "고빈출 기출", "로봇이 공간상의 임의의 위치와 자세를 자유롭게 취하기 위해 필요한 최소 자유도(DOF)는?", "6자유도", ["2자유도", "3자유도", "4자유도"], "3차원 공간에서 위치(X, Y, Z) 3자유도와 자세(Roll, Pitch, Yaw) 3자유도를 합쳐 6자유도가 필요합니다.", 424),
+        makeQ(4, "고빈출 기출", "피드백 제어계에서 목표값과 검출된 제어량의 차이(목표값 - 주궤환량)를 계산하는 요소는?", "비교부(오차 검출기)", ["조작부", "제어대상", "외란"], "비교부에서 산출된 동작신호(편차)가 조절부로 전달되어 제어 동작을 결정합니다.", 425),
+        makeQ(4, "고빈출 기출", "자동화 공장에서 무인으로 자재를 운반하는 무인운반차의 약어는?", "AGV", ["CNC", "CAD", "PLC"], "AGV(Automated Guided Vehicle)는 자기 테이프, QR코드, 라이다(LiDAR) 등을 따라 자재를 이송합니다.", 426),
+        makeQ(4, "고빈출 기출", "PLC 프로그램 언어 중 전기 시퀀스 회로도와 유사하여 현장에서 가장 많이 쓰이는 그래픽 언어는?", "래더 다이어그램(LD)", ["명령어 리스트(IL)", "구조화 텍스트(ST)", "순차 기능 차트(SFC)"], "래더(Ladder) 언어는 좌우 모선 사이에 사다리 모양으로 접점과 코일을 배치해 직관적입니다.", 427),
+
+        // [자주 출제 3점]
+        makeQ(3, "자주 출제 기출", "NAND 게이트의 진리표 설명으로 옳은 것은?", "모든 입력이 '1'일 때만 출력이 '0'이고 나머지는 '1'이다", ["모든 입력이 '0'일 때만 출력이 '0'이다", "모든 입력이 '1'일 때만 출력이 '1'이다", "입력이 서로 다를 때만 출력이 '0'이다"], "NAND는 AND의 부정(NOT AND)이므로 둘 다 1일 때만 0, 하나라도 0이면 1을 출력합니다.", 428),
+        makeQ(3, "자주 출제 기출", "NOR 게이트의 진리표 설명으로 옳은 것은?", "모든 입력이 '0'일 때만 출력이 '1'이고 나머지는 '0'이다", ["모든 입력이 '1'일 때만 출력이 '1'이다", "하나라도 '1'이면 출력이 '1'이다", "입력이 같으면 항상 '1'이다"], "NOR는 OR의 부정(NOT OR)이므로 모든 입력이 0일 때만 1을 출력합니다.", 429),
+        makeQ(3, "자주 출제 기출", "불대수(Boolean Algebra) 기본 법칙 중 'A + A·B'를 간략화한 결과는?", "A", ["B", "A + B", "A · B"], "흡수 법칙에 의해 A + A·B = A(1 + B) = A·1 = A가 됩니다.", 430),
+        makeQ(3, "자주 출제 기출", "PLC 출력 모듈 중 직류(DC) 부하를 고속으로 개폐하는 데 적합한 무접점 출력은?", "트랜지스터 출력", ["릴레이 출력", "트라이액 출력", "마그네트 출력"], "트랜지스터 출력은 DC 전용이며 수명이 길고 고속 펄스 출력(스테핑·서보 제어)이 가능합니다.", 431),
+        makeQ(3, "자주 출제 기출", "PLC 출력 모듈 중 교류(AC) 부하 전용의 무접점 출력 소자는?", "트라이액(TRIAC) 출력", ["트랜지스터 출력", "포토다이오드 출력", "제너 출력"], "트라이액은 양방향 사이리스터 소자로 AC 100~220V 부하를 무접점으로 개폐합니다.", 432),
+        makeQ(3, "자주 출제 기출", "시퀀스 제어에서 'a접점(메이크 접점)'의 의미로 옳은 것은?", "평상시 열려 있다가(OFF) 동작 시 닫히는(ON) 접점", ["평상시 닫혀 있다가 동작 시 열리는 접점", "항상 닫혀 있는 직결 접점", "항상 열려 있는 단선 접점"], "a접점(Normally Open, NO)은 평상시 개방, b접점(Normally Closed, NC)은 평상시 폐쇄 접점입니다.", 433),
+        makeQ(3, "자주 출제 기출", "비상정지(Emergency Stop) 누름버튼 스위치에는 일반적으로 어떤 접점을 사용하는가?", "b접점(NC 접점)", ["a접점(NO 접점)", "수은 접점", "리드 접점"], "비상정지 스위치는 단선 시에도 안전하게 정지되도록 평상시 닫혀 있는 b접점(NC)을 사용합니다.", 434),
+        makeQ(3, "자주 출제 기출", "100V 전원에 연결되어 5A의 전류가 흐르는 전열기의 소비전력은 몇 W인가?", "500W", ["20W", "105W", "2500W"], "전력 P = V × I = 100 × 5 = 500W입니다.", 435),
+        makeQ(3, "자주 출제 기출", "인간 작업자와 물리적 안전펜스 없이 같은 공간에서 협동 작업을 수행할 수 있도록 설계된 로봇은?", "협동 로봇(Cobot)", ["대형 스폿 용접 로봇", "고속 갠트리 로봇", "팔레타이징 전용 로봇"], "협동 로봇은 토크 센서·충돌 감지 기능을 내장해 사람과 접촉 시 즉시 정지하거나 힘을 제한합니다.", 436),
+        makeQ(3, "자주 출제 기출", "직교좌표형 로봇(Cartesian Robot)의 특징으로 옳은 것은?", "X, Y, Z 직선 3축으로 구성되어 위치 결정 정밀도가 높고 제어가 쉽다", ["관절이 많아 좁은 틈새로 팔을 구부려 들어간다", "설치 면적이 가장 작고 작업 영역이 구형이다", "운동 방정식이 가장 복잡하다"], "직교좌표형(갠트리형 포함)은 구조가 단순하고 강성이 높아 정밀 이송 및 적재에 유리합니다.", 437),
+        makeQ(3, "자주 출제 기출", "피드백 제어 동작 중 목표값과 제어량의 편차에 비례하여 조작량을 출력하는 제어 동작은?", "비례 동작(P동작)", ["적분 동작(I동작)", "미분 동작(D동작)", "온-오프 동작"], "P동작은 응답이 빠르지만 잔류편차(Offset)가 남으며, 이를 없애기 위해 I동작을 결합(PI제어)합니다.", 438),
+        makeQ(3, "자주 출제 기출", "PID 제어에서 P(비례) 동작만 사용할 때 발생하는 잔류편차(Offset)를 제거하는 동작은?", "적분 동작(I동작)", ["미분 동작(D동작)", "비례대 축소", "피드포워드 동작"], "적분(I) 동작은 오차를 시간에 따라 누적해 잔류편차를 0으로 수렴시킵니다.", 439),
+        makeQ(3, "자주 출제 기출", "PID 제어에서 급격한 변화(외란)에 빠르게 대응하여 오버슈트를 억제하고 안정성을 높이는 동작은?", "미분 동작(D동작)", ["적분 동작(I동작)", "비례 동작(P동작)", "데드밴드 동작"], "미분(D) 동작은 오차의 변화 속도에 반응해 제동 효과를 주므로 응답을 안정화합니다.", 440)
+      ];
+
+      const extraAuto = [
+        [2, "시퀀스 제어와 피드백 제어의 가장 근본적인 차이점은?", "출력(제어량)을 검출하여 입력과 비교하는 피드백 경로의 유무", ["전기를 사용하는지 여부", "모터를 구동할 수 있는지 여부", "공장 자동화에 쓰이는지 여부"], "시퀀스 제어는 미리 정해진 순서대로 진행하는 개루프 제어이고, 피드백 제어는 출력을 측정해 오차를 보정합니다."],
+        [2, "오프딜레이 타이머(OFF-Delay Timer)의 동작 원리로 옳은 것은?", "코일 전원 인가 시 즉시 접점이 동작하고, 전원 차단 후 설정 시간이 지나야 복귀한다", ["전원 인가 후 설정 시간 뒤에 동작한다", "전원이 꺼지자마자 즉시 복귀한다", "설정 시간 동안만 경보음을 낸다"], "오프딜레이 타이머는 입력 신호가 끊어진 뒤에도 일정 시간 출력을 유지할 때 사용합니다."],
+        [2, "PLC 내부 릴레이(보조 릴레이, M)의 특징으로 옳은 것은?", "외부 배선 없이 프로그램 내부에서 접점을 무제한으로 사용할 수 있다", ["외부 모터에 직접 220V 전원을 공급한다", "물리적인 코일과 철심이 들어 있다", "전원이 꺼져도 항상 값이 유지된다"], "보조 릴레이(M)는 PLC 메모리 상의 가상 릴레이로 복잡한 논리 조건을 정리할 때 씁니다."],
+        [2, "전원이 차단(정전)되어도 현재 상태를 기억하고 있다가 복전 시 이전 상태를 유지하는 PLC 릴레이는?", "래치 릴레이(정전유지 릴레이)", ["일반 보조 릴레이", "특수 펄스 릴레이", "에러 플래그 릴레이"], "정전유지(Latch) 릴레이는 백업 배터리나 비휘발성 메모리에 상태를 저장해 공정 중단을 방지합니다."],
+        [2, "PLC 명령어 중 입력 조건이 OFF에서 ON으로 바뀌는 순간 1스캔 동안만 ON 되는 명령어는?", "상승 에지(양변환 검출, PLS)", ["하강 에지(음변환 검출, PLF)", "자기유지(SET)", "리셋(RST)"], "상승 에지 명령은 버튼이 눌린 순간 1회만 카운트하거나 데이터를 전송할 때 필수적입니다."],
+        [2, "2진수 '11111111(2)'(8비트 모두 1)을 10진수로 나타낸 값은?", "255", ["127", "128", "256"], "2⁸ - 1 = 256 - 1 = 255입니다."],
+        [2, "10진수 '25'를 16진수로 변환한 값은?", "19(16)", ["15(16)", "25(16)", "1A(16)"], "25 = 16 × 1 + 9 이므로 16진수로 19(16)입니다."],
+        [2, "불대수 법칙 중 'A + 1'의 결과는 항상 무엇인가?", "1", ["0", "A", "A'"], "OR 연산에서 한쪽 입력이 1이면 다른 입력과 관계없이 출력은 항상 1입니다."],
+        [2, "불대수 법칙 중 'A · 0'의 결과는 항상 무엇인가?", "0", ["1", "A", "A'"], "AND 연산에서 한쪽 입력이 0이면 다른 입력과 관계없이 출력은 항상 0입니다."],
+        [2, "트랜지스터(BJT)의 3개 단자 명칭으로 옳게 짝지어진 것은?", "베이스(B), 컬렉터(C), 이미터(E)", ["게이트(G), 드레인(D), 소스(S)", "애노드(A), 캐소드(K), 게이트(G)", "1차측, 2차측, 중성점"], "BJT는 베이스·컬렉터·이미터, FET는 게이트·드레인·소스 단자를 가집니다."],
+        [2, "연산증폭기(OP-AMP)의 이상적인 특성으로 옳지 않은 것은?", "입력 임피던스가 0이다", ["개루프 전압 이득이 무한대이다", "출력 임피던스가 0이다", "주파수 대역폭이 무한대이다"], "이상적인 OP-AMP는 입력 임피던스가 무한대(∞)이고 출력 임피던스가 0입니다."],
+        [2, "교류(AC) 전원을 직류(DC) 전원으로 변환하는 전원장치는?", "정류기(컨버터 / SMPS)", ["인버터", "변압기", "리액터"], "자동화 제어반에서는 AC 220V를 SMPS(스위칭 모드 전원공급장치)를 통해 DC 24V로 변환해 사용합니다."],
+        [2, "자동화 제어반 내 배선 시 강전류(주회로) 배선과 약전류(신호·통신) 배선을 분리하여 포설하는 주된 이유는?", "전자기 유도 노이즈로 인한 센서·PLC 오동작을 방지하기 위해", ["전선 색깔을 구분하기 쉽게 하기 위해", "전선 피복의 녹는점을 높이기 위해", "차단기 용량을 줄이기 위해"], "동력선과 신호선을 함께 묶으면 스위칭 서지 노이즈가 신호선에 유도되어 오동작을 일으킵니다."],
+        [2, "제어반의 외함 보호등급 표기 'IP65'에서 첫 번째 숫자 '6'과 두 번째 숫자 '5'가 각각 의미하는 것은?", "6: 완전 방진(먼지 차단), 5: 분류수(물줄기) 보호", ["6: 완전 방수, 5: 방진 없음", "6: 내열 60도, 5: 내압 5bar", "6: 60Hz 전용, 5: 5년 보증"], "IP(Ingress Protection) 코드에서 첫째 자리는 고체(방진, 0~6), 둘째 자리는 액체(방수, 0~8) 보호 등급입니다."],
+        [2, "로봇의 반복 위치 정밀도(Repeatability)에 대한 설명으로 옳은 것은?", "동일한 지령 위치로 여러 번 반복 이동했을 때 도달 위치들의 산포(오차 범위)", ["로봇이 들어 올릴 수 있는 최대 무게", "로봇 팔이 뻗을 수 있는 최대 반경", "로봇의 최대 이동 속도"], "반복 위치 정밀도가 높을수록(수치가 작을수록) 정밀 조립 및 가공 작업 품질이 일정합니다."],
+        [2, "로봇의 가반 하중(Payload)을 선정할 때 반드시 포함해서 계산해야 하는 무게는?", "작업 대상물(워크)의 무게 + 엔드 이펙터(그리퍼)의 무게", ["작업 대상물의 무게만 계산", "로봇 베이스의 무게", "제어반 케이스의 무게"], "손목 끝에 부착되는 그리퍼와 배관·케이블 무게까지 합산해야 가반 하중 초과를 막을 수 있습니다."],
+        [2, "산업용 로봇의 안전 대책으로 옳지 않은 것은?", "티칭 작업 시 반드시 최대 속도로 자동 운전한다", ["로봇 작업 반경 주위에 안전펜스와 출입문 인터록을 설치한다", "티칭 펜던트에는 데드맨 스위치를 장착한다", "비상정지 버튼을 작업자가 쉽게 누를 수 있는 위치에 둔다"], "로봇 내부에서 티칭 작업을 할 때는 안전을 위해 저속(250mm/s 이하)으로 제한해야 합니다."],
+        [2, "CIM(컴퓨터 통합 생산)의 개념으로 가장 적절한 것은?", "설계(CAD), 생산관리, 가공(CAM), 물류, 출하까지 전 과정을 컴퓨터 네트워크로 통합 관리", ["단일 선반의 절삭속도만 자동 조절", "수동 수첩으로 재고를 기록하는 방식", "공압 실린더 1개만 왕복시키는 장치"], "CIM은 기업의 설계·생산·품질·물류 정보를 통합하여 생산성을 극대화하는 시스템입니다."],
+        [2, "CAD와 CAM의 역할을 올바르게 설명한 것은?", "CAD는 컴퓨터를 이용한 설계·제도, CAM은 설계 데이터를 바탕으로 가공 경로(NC코드) 생성", ["CAD는 물류 운반, CAM은 회계 처리", "CAD는 용접 작업, CAM은 도장 작업", "CAD와 CAM 모두 온도 센서이다"], "CAD로 3D/2D 도면을 설계하고 CAM으로 공구 경로를 생성해 CNC 가공기로 전송합니다."],
+        [2, "자동창고 시스템(AS/RS)에서 선반(랙) 사이의 통로를 주행하며 파렛트를 입·출고하는 전용 크레인은?", "스태커 크레인(Stacker Crane)", ["천장 주행 크레인", "벨트 컨베이어", "리프트 게이트"], "스태커 크레인은 자동창고의 좁은 통로에서 수평 주행, 승강, 포크 신축을 자동 수행합니다."],
+        [1, "피드백 제어계에서 제어 결과에 원치 않는 변화를 일으키는 외부 요인(부하 변동, 온도 변화 등)은?", "외란(Disturbance)", ["목표값(Reference)", "제어량(Controlled Variable)", "조작량(Manipulated Variable)"], "외란이 가해져도 제어량을 목표값에 일정하게 유지하는 것이 피드백 제어의 핵심 목적입니다."],
+        [1, "시퀀스 도면에서 푸시버튼 스위치(PB)의 복귀 방식 중 손을 떼면 스프링 힘으로 원래 상태로 돌아오는 방식은?", "자동 복귀형(모멘터리형)", ["수동 복귀형(얼터네이트형)", "래치 고정형", "키 록형"], "일반 기동·정지 푸시버튼은 모멘터리형이며, 비상정지 버튼은 누르면 잠기고 돌려야 풀리는 유지형입니다."],
+        [1, "전동기 주회로와 제어회로에서 과전류 및 단락 사고 시 회로를 자동 차단하는 배선용 차단기의 약호는?", "MCCB", ["MC", "PB", "PL"], "MCCB는 배선용 차단기, ELB는 누전차단기, MC는 전자접촉기, PL은 파일럿 램프입니다."],
+        [1, "파일럿 램프(표시등)의 색상별 의미(KS/IEC 표준)로 가장 일반적인 연결은?", "적색: 운전/위험/정지, 녹색: 준비/안전/기동, 황색: 이상/주의", ["적색: 안전, 녹색: 화재경보", "청색: 비상정지, 백색: 과부하", "흑색: 운전중, 황색: 전원차단"], "설비 상태에 따라 적색(위험·이상·정지), 황색(주의·경고), 녹색(정상·안전)으로 구분합니다."],
+        [1, "전기 회로에서 콘덴서(커패시터)의 기본 작용으로 옳은 것은?", "전하(전기에너지)를 저장하고 직류는 차단하며 교류는 통과시킨다", ["직류만 통과시키고 교류는 차단한다", "전류에 비례해 열만 발생시킨다", "자기장을 영구적으로 보존한다"], "콘덴서는 직류 회로에서는 충전 완료 후 전류를 차단하고, 교류 회로에서는 주파수에 비례해 전류를 통과시킵니다."],
+        [1, "코일(인덕터)의 자기인덕턴스 단위와 콘덴서(커패시터)의 정전용량 단위를 올바르게 짝지은 것은?", "인덕턴스: H(헨리), 정전용량: F(패럿)", ["인덕턴스: F(패럿), 정전용량: H(헨리)", "인덕턴스: Ω(옴), 정전용량: W(와트)", "인덕턴스: Hz(헤르츠), 정전용량: V(볼트)"], "코일의 인덕턴스는 H(헨리), 콘덴서의 정전용량은 F(패럿)을 단위로 사용합니다."],
+        [1, "전류의 단위 암페어(A), 전압의 단위 볼트(V), 저항의 단위 옴(Ω) 사이의 관계식으로 옳은 것은?", "V = I × R", ["I = V × R", "R = I / V", "V = I / R"], "옴의 법칙에 따라 전압(V) = 전류(I) × 저항(R)입니다."],
+        [1, "10Ω 저항 3개를 직렬로 연결했을 때 합성저항은 몇 Ω인가?", "30Ω", ["3.33Ω", "10Ω", "1000Ω"], "직렬 연결 시 합성저항은 각 저항의 합이므로 10 + 10 + 10 = 30Ω입니다."],
+        [1, "논리 회로에서 입력 신호의 상태를 반전(0→1, 1→0)시키는 게이트는?", "NOT 게이트(인버터)", ["AND 게이트", "OR 게이트", "버퍼 게이트"], "NOT 게이트는 단일 입력의 논리 부정 값을 출력합니다."],
+        [1, "조합 논리 회로와 순서 논리 회로의 가장 큰 차이점은?", "순서 논리 회로는 메모리(플립플롭)를 가져 과거의 출력 상태가 현재 출력에 영향을 준다", ["조합 논리 회로는 전기가 필요 없다", "순서 논리 회로는 AND 게이트만 사용한다", "조합 논리 회로는 카운터에 쓰인다"], "가산기·디코더는 조합 논리 회로이고, 플립플롭·카운터·레지스터는 순서 논리 회로입니다."],
+        [1, "1비트의 정보를 기억할 수 있는 가장 기본적인 순서 논리 소자는?", "플립플롭(Flip-Flop)", ["멀티플렉서", "인코더", "가산기"], "RS, JK, D, T 플립플롭은 1비트의 상태(0 또는 1)를 유지하는 기본 기억 소자입니다."],
+        [1, "산업용 통신 네트워크 중 필드 레벨에서 센서, 액추에이터, PLC를 연결하는 통신 규격이 아닌 것은?", "HDMI", ["PROFINET / PROFIBUS", "EtherCAT", "CC-Link / Modbus"], "PROFINET, EtherCAT, CC-Link, Modbus는 대표적인 산업용 필드버스 및 이더넷 통신 규격입니다."],
+        [1, "HMI(Human Machine Interface / 터치패널)의 주된 기능으로 옳지 않은 것은?", "3상 유도전동기에 직접 고전압 전력을 공급", ["설비 가동 상태 모니터링 및 운전 버튼 조작", "알람 발생 이력 표시 및 원인 안내", "생산 수량 및 설정값(타이머·카운터) 변경"], "HMI(작화기)는 작업자와 PLC 사이에서 화면으로 상태를 확인하고 설정값을 입력하는 인터페이스 장치입니다."],
+        [1, "바코드와 비교한 RFID(무선주파수 인식) 태그의 장점으로 옳은 것은?", "비접촉 원거리 인식이 가능하고 대용량 데이터 수정·저장이 가능하다", ["반드시 바코드 리더기와 직접 접촉해야 읽힌다", "데이터를 한 번 쓰면 절대 수정할 수 없다", "종이 라벨보다 가격이 항상 싸다"], "RFID는 전파를 이용하므로 박스 내부나 오염된 환경에서도 다수의 태그를 동시에 읽고 쓸 수 있습니다."],
+        [1, "컨베이어 시스템에서 벨트의 사행(한쪽으로 쏠림)을 방지하기 위한 대책으로 옳은 것은?", "벨트 장력을 좌우 균등하게 맞추고 크라운 풀리나 가이드 롤러를 설치한다", ["벨트 한쪽에만 윤활유를 바른다", "구동 모터의 속도를 최대로 높인다", "벨트를 느슨하게 풀어둔다"], "벨트 사행은 롤러의 평행도 불량이나 장력 불균형으로 발생하므로 정렬과 크라운 가공으로 방지합니다."],
+        [1, "파트 피더(Part Feeder / 볼 피더)의 주된 역할은?", "무작위로 쌓인 소형 부품을 진동으로 정렬하여 일정한 방향으로 하나씩 공급", ["완제품을 대형 트럭에 적재", "폐수를 정화 처리", "유압유의 온도를 가열"], "파트 피더는 전자석 진동을 이용해 볼트, 너트, 전자부품 등을 일정 자세로 정렬해 조립기에 공급합니다."],
+        [1, "원통좌표형 로봇의 기본 3축 운동 구성으로 옳은 것은?", "선회(회전) 1축 + 직선(상하·전후) 2축", ["직선 3축(X, Y, Z)", "회전 3축(관절형)", "수평 회전 2축 + 직선 1축"], "원통좌표형 로봇은 베이스 회전 1축과 수직·수평 직선 2축으로 작업 영역이 원통 모양을 이룹니다."],
+        [1, "극좌표형(구면좌표형) 로봇의 기본 3축 운동 구성으로 옳은 것은?", "선회 1축 + 요동(상하 각도) 1축 + 암 신축(직선) 1축", ["직선 3축", "선회 1축 + 직선 2축", "회전 3축"], "극좌표형 로봇은 포신처럼 상하좌우로 각도를 움직이고 팔이 신축하여 작업 영역이 구면을 이룹니다."],
+        [1, "수직 다관절 로봇의 가장 큰 장점은?", "사람의 팔처럼 모든 축이 회전 관절로 되어 있어 장애물을 피해 복잡한 자세 작업이 가능", ["제어 프로그램이 가장 단순하다", "직선 운동만 가능하여 정밀도가 낮다", "작업 공간이 가장 좁다"], "수직 다관절 로봇은 유연성이 가장 뛰어나 용접, 도장, 핸들링, 조립 등 다양한 공정에 활용됩니다."],
+        [1, "비전 시스템에서 조명의 역할이 매우 중요한 이유는?", "검출 대상의 윤곽과 결함 대비(콘트라스트)를 명확히 하여 인식률을 높이기 위해", ["카메라 렌즈를 냉각시키기 위해", "PLC의 연산 속도를 높이기 위해", "컨베이어 벨트를 건조시키기 위해"], "적절한 백라이트, 링 조명, 동축 조명을 사용하면 불량 검출 정확도가 획기적으로 향상됩니다."],
+        [1, "예방보전(PM)과 사후보전(BM)에 대한 설명으로 옳은 것은?", "예방보전은 고장이 발생하기 전에 정기 점검·부품 교체로 고장을 미연에 방지하는 활동", ["예방보전은 설비가 완전히 고장 난 뒤에 수리하는 방식", "사후보전은 매일 윤활유를 미리 보충하는 활동", "예방보전은 설비 가동률을 떨어뜨린다"], "현대 스마트 팩토리에서는 예방보전을 넘어 센서 데이터로 고장을 예측하는 예지보전(PdM)으로 발전하고 있습니다."],
+        [1, "자동화 설비의 가동률(Availability)을 높이기 위한 방법으로 가장 적절한 것은?", "표준화된 모듈 부품 사용 및 신속한 고장 진단 시스템 구축", ["점검 주기를 최대한 길게 늘린다", "비상정지 버튼을 제거한다", "예비 부품을 전혀 보유하지 않는다"], "설비 트러블 발생 시 원인을 빠르게 파악하고 모듈 단위로 교체하면 정지 시간(MTTR)을 줄일 수 있습니다."],
+        [1, "평균 고장 간격(MTBF)과 평균 수리 시간(MTTR)에 대한 설명으로 옳은 것은?", "MTBF는 길수록 신뢰성이 높고, MTTR은 짧을수록 보전성이 좋다", ["MTBF는 짧을수록 좋고, MTTR은 길수록 좋다", "둘 다 길수록 설비가 자주 고장 난다", "둘 다 전기 저항의 단위이다"], "MTBF(Mean Time Between Failures)가 길고 MTTR(Mean Time To Repair)이 짧을수록 설비 가용도가 높습니다."],
+        [1, "PLC 프로그램에서 'END' 명령어의 역할은?", "프로그램 연산의 끝을 알리고 출력 갱신 및 다음 스캔으로 복귀하게 함", ["PLC 전원을 완전히 끄는 명령", "모든 메모리를 초기화하는 명령", "에러를 강제로 발생시키는 명령"], "CPU는 0스텝부터 END 명령까지 순차 연산을 수행한 뒤 입출력 리프레시를 진행합니다."],
+        [1, "시퀀스 제어에서 '전압계'와 '전류계'를 회로에 연결하는 올바른 방법은?", "전압계는 부하와 병렬 연결, 전류계는 부하와 직렬 연결", ["전압계는 직렬, 전류계는 병렬 연결", "둘 다 부하와 직렬 연결", "둘 다 부하와 병렬 연결"], "전압계는 내부저항이 매우 크므로 병렬, 전류계는 내부저항이 매우 작으므로 직렬 연결해야 합니다."],
+        [1, "단상 교류 220V의 실효값(V)에 대한 최대값(Vm)은 약 몇 V인가?", "약 311V", ["220V", "155V", "440V"], "정현파 교류의 최대값 Vm = √2 × 실효값 = 1.414 × 220 ≈ 311V입니다."],
+        [1, "제어반 내 접지(Ground) 공사를 실시하는 주된 목적은?", "감전 사고 예방, 누전 차단기 동작 확보, 전자기 노이즈 억제", ["소비 전력을 2배로 늘리기 위해", "전압을 승압하기 위해", "전선의 굵기를 가늘게 하기 위해"], "접지는 누전 시 인체 감전을 막고 제어 기기의 기준 전위를 안정시켜 노이즈 오동작을 방지합니다."],
+        [1, "스마트 팩토리의 4단계 수준 중 설비의 실시간 데이터 수집과 제어가 자동으로 이루어지는 단계는?", "자동화·지능화 단계 (IoT·빅데이터·AI 연계)", ["수작업 기록 단계", "단순 엑셀 집계 단계", "종이 도면 보관 단계"], "스마트 팩토리는 기초 → 중간1 → 중간2 → 고도화 단계로 발전하며 실시간 데이터 기반 자율 제어를 지향합니다."]
+      ];
+
+      extraAuto.forEach((item, i) => {
+        list.push(makeQ(item[0], "핵심 개념·응용", item[1], item[2], item[3], item[4], 500 + i));
+      });
+
+      return list.sort((a, b) => b.freq - a.freq);
+    }
+
+    function buildFluidQuestions() {
+      const list = [
+        // [최다 빈출 5점]
+        makeQ(5, "최다 빈출 기출", "공압 조정 유닛(FRL 유닛)의 올바른 설치 순서로 옳은 것은?", "에어 필터(F) → 감압밸브(R) → 윤활기(L)", ["윤활기(L) → 감압밸브(R) → 에어 필터(F)", "감압밸브(R) → 윤활기(L) → 에어 필터(F)", "에어 필터(F) → 윤활기(L) → 감압밸브(R)"], "공압 조정 유닛은 먼저 수분·먼지를 거르고(Filter), 압력을 일정하게 낮춘 뒤(Regulator), 마지막에 윤활유를 공급(Lubricator)합니다.", 601),
+        makeQ(5, "최다 빈출 기출", "밀폐된 용기 속 정지 유체의 일부에 가해진 압력은 유체 내부의 모든 곳에 같은 크기로 전달된다는 원리는?", "파스칼의 원리", ["보일의 법칙", "베르누이 정리", "아르키메데스 원리"], "유압 시스템은 파스칼의 원리(P = F/A)를 이용하여 작은 힘으로 큰 출력 하중을 발생시킵니다.", 602),
+        makeQ(5, "최다 빈출 기출", "유압 회로에서 시스템의 최고 압력을 제한하여 과부하로부터 펌프와 기기를 보호하는 안전밸브는?", "릴리프 밸브(Relief Valve)", ["감압 밸브", "시퀀스 밸브", "언로드 밸브"], "릴리프 밸브는 유압 펌프 토출측에 설치되어 설정 압력 이상이 되면 작동유를 탱크로 귀환시킵니다.", 603),
+        makeQ(5, "최다 빈출 기출", "복동 실린더의 속도 제어 방식 중 실린더에서 배출되는 유체(배기·귀환유)의 유량을 교축하여 제어하는 방식은?", "미터아웃(Meter-out) 제어", ["미터인(Meter-in) 제어", "블리드오프(Bleed-off) 제어", "급속배기 제어"], "미터아웃 제어는 배압이 형성되어 부하 변동이나 자중 낙하 시에도 스틱 슬립 없이 안정적인 속도 제어가 가능합니다.", 604),
+        makeQ(5, "최다 빈출 기출", "압력이 0.5 MPa인 압축공기가 단면적 20 cm²인 피스톤에 작용할 때 발생하는 이론 추력(F)은 몇 N인가?", "1000 N", ["100 N", "250 N", "4000 N"], "0.5 MPa = 0.5 N/mm², 면적 20 cm² = 2000 mm²이므로 F = P × A = 0.5 × 2000 = 1000 N입니다.", 605),
+        makeQ(5, "최다 빈출 기출", "두 개의 입력 포트(X, Y) 중 어느 한쪽에만 압력 신호가 들어와도 출력(A)이 나오는 논리 OR 기능의 공압 밸브는?", "셔틀 밸브(Shuttle Valve)", ["투압 밸브(Dual Pressure Valve)", "급속배기 밸브", "체크 밸브"], "셔틀 밸브는 OR 기능(수동·자동 겸용 등), 투압 밸브는 양쪽 모두 압력이 들어와야 출력되는 AND 기능(양수 조작 안전회로)을 합니다.", 606),
+        makeQ(5, "최다 빈출 기출", "공압 실린더의 피스톤 속도를 빠르게 하기 위해 실린더 배기 공기를 방향제어밸브까지 거치지 않고 대기로 직접 방출하는 밸브는?", "급속배기 밸브(Quick Exhaust Valve)", ["교축 밸브", "시퀀스 밸브", "감압 밸브"], "급속배기 밸브는 실린더 포트 바로 옆에 설치해 배기 저항을 줄임으로써 실린더 속도를 크게 높입니다.", 607),
+        makeQ(5, "최다 빈출 기출", "유압과 비교한 공압(공기압) 제어의 장점으로 옳지 않은 것은?", "공기의 압축성 때문에 중간 정지 및 정밀 속도 제어가 매우 쉽다", ["인화·폭발 위험이 없어 방폭성이 우수하다", "배기 공기를 대기로 방출할 수 있어 귀환 배관이 필요 없다", "유압에 비해 배관 저항이 작아 고속 동작이 가능하다"], "공압은 압축성 유체이므로 부하 변동에 따른 정밀 위치·속도 제어는 유압보다 어렵습니다.", 608),
+        makeQ(5, "최다 빈출 기출", "유압 장치에서 펌프 흡입측 압력이 작동유의 증기압 이하로 낮아져 기포가 발생하고 터지면서 소음과 파손을 일으키는 현상은?", "공동현상(Cavitation)", ["서징(Surging)", "수격작용(Water Hammer)", "채터링(Chattering)"], "캐비테이션은 흡입 필터 막힘, 흡입관 저항 과다, 작동유 점도 과다 시 발생하며 펌프 마모와 소음을 유발합니다.", 609),
+        makeQ(5, "최다 빈출 기출", "방향제어밸브 호칭 '5/2-way 밸브'에서 숫자 '5'와 '2'가 각각 의미하는 것은?", "포트(접속구) 수 5개, 전환 위치 수 2개", ["포트 수 2개, 전환 위치 수 5개", "최대 압력 5bar, 유량 2L/min", "코일 수 5개, 스프링 수 2개"], "방향제어밸브 표기 '포트 수 / 전환 위치 수'에 따라 5/2way는 5포트 2위치 밸브(복동 실린더 제어용)입니다.", 610),
+        makeQ(5, "최다 빈출 기출", "온도가 일정할 때 기체의 압력과 체적은 서로 반비례한다는 법칙은?", "보일의 법칙 (P₁V₁ = P₂V₂)", ["샤를의 법칙", "파스칼의 원리", "연속의 방정식"], "공압 탱크 용량 계산이나 압축공기 체적 환산에는 보일의 법칙(P₁V₁ = P₂V₂)이 적용됩니다.", 611),
+        makeQ(5, "최다 빈출 기출", "2개 이상의 실린더를 미리 정해진 압력 순서에 따라 순차적으로 동작시키기 위해 사용하는 압력제어밸브는?", "시퀀스 밸브(Sequence Valve)", ["릴리프 밸브", "감압 밸브", "체크 밸브"], "시퀀스 밸브는 1차측 압력이 설정값에 도달하면 밸브가 열려 2차측 회로로 유체를 공급합니다.", 612),
+
+        // [고빈출 4점]
+        makeQ(4, "고빈출 기출", "양손으로 두 개의 버튼을 동시에 눌러야만 프레스나 실린더가 동작하는 안전 회로(AND 기능)에 쓰이는 밸브는?", "투압 밸브(Dual Pressure Valve)", ["셔틀 밸브", "급속배기 밸브", "릴리프 밸브"], "투압 밸브는 두 입력 포트에 동시에 압력이 공급될 때만 출력이 발생하므로 작업자 양수 조작 안전회로에 사용됩니다.", 613),
+        makeQ(4, "고빈출 기출", "복동 실린더에서 전진할 때와 후진할 때 동일한 압력을 가하면 어느 쪽의 추력이 더 큰가?", "전진할 때의 추력이 더 크다", ["후진할 때의 추력이 더 크다", "전진과 후진 추력이 항상 같다", "피스톤 속도에 따라 반대가 된다"], "후진 시에는 피스톤 로드 단면적만큼 수압 면적이 줄어들기 때문에 전진 추력(P·A)이 후진 추력(P·(A-a))보다 큽니다.", 614),
+        makeQ(4, "고빈출 기출", "수직으로 설치된 유압 실린더에서 피스톤과 부하가 자중에 의해 급격히 낙하하는 것을 방지하는 배압 형성 밸브는?", "카운터밸런스 밸브(Counterbalance Valve)", ["언로드 밸브", "셔틀 밸브", "급속배기 밸브"], "카운터밸런스 밸브는 귀환 측에 일정한 배압을 유지해 중력 부하의 자중 낙하를 방지합니다.", 615),
+        makeQ(4, "고빈출 기출", "유압 회로에서 주 회로 압력보다 낮은 일정 압력을 분기 회로에 공급하기 위해 사용하는 밸브는?", "감압 밸브(Pressure Reducing Valve)", ["릴리프 밸브", "시퀀스 밸브", "체크 밸브"], "릴리프 밸브는 1차측(입구측) 압력을 제한하고, 감압 밸브는 2차측(출구측) 압력을 일정하게 낮춰 유지합니다.", 616),
+        makeQ(4, "고빈출 기출", "유체의 흐름을 한쪽 방향으로만 통과시키고 반대 방향 흐름은 차단하는 밸브는?", "체크 밸브(역지 밸브)", ["교축 밸브", "릴리프 밸브", "감압 밸브"], "체크 밸브는 역류 방지에 사용되며, 외부 파일럿 압력으로 역방향 흐름을 열 수 있는 것을 파일럿 체크 밸브라 합니다.", 617),
+        makeQ(4, "고빈출 기출", "실린더로 들어가는 입구측 유량을 교축하여 속도를 제어하며, 부하가 인장(당기는) 방향일 때는 적용하기 곤란한 방식은?", "미터인(Meter-in) 제어", ["미터아웃(Meter-out) 제어", "블리드오프(Bleed-off) 제어", "서보 비례 제어"], "미터인 제어는 유입 유량을 조절하므로 부하가 운동 방향으로 잡아당기면 실린더가 폭주할 수 있습니다.", 618),
+        makeQ(4, "고빈출 기출", "유압 펌프에서 토출되는 유량 중 일부를 탱크로 바이패스시켜 실린더 속도를 제어하며 에너지 효율이 좋은 방식은?", "블리드오프(Bleed-off) 제어", ["미터인 제어", "미터아웃 제어", "직접 교축 제어"], "블리드오프는 잉여 유량을 저압으로 탱크에 돌려보내므로 발열과 동력 손실이 적습니다.", 619),
+        makeQ(4, "고빈출 기출", "공압 방향제어밸브의 포트 기호(ISO)에서 압축공기 공급원(압력 포트)을 나타내는 숫자 또는 문자는?", "1 (또는 P)", ["2 (또는 A)", "3 (또는 R)", "4 (또는 B)"], "ISO 숫자 표기 기준: 1(P)=공급포트, 2·4(A·B)=출력포트, 3·5(R·S)=배기포트, 12·14(Z·Y)=파일럿 신호포트입니다.", 620),
+        makeQ(4, "고빈출 기출", "유압 작동유가 갖추어야 할 성질로 옳지 않은 것은?", "온도 변화에 따른 점도 변화가 매우 클 것(점도지수가 낮을 것)", ["적당한 점도와 높은 점도지수를 가질 것", "윤활성과 방청성, 산화 안정성이 좋을 것", "기포 발생이 적고 소포성이 우수할 것"], "작동유는 온도 변화에도 점도가 일정하게 유지되어야 하므로 '점도지수가 높은 것'이 좋습니다.", 621),
+        makeQ(4, "고빈출 기출", "공기 압축기에서 토출된 고온의 압축공기를 냉각시켜 수분(응축수)을 분리 제거하는 기기는?", "애프터쿨러(Aftercooler / 후부 냉각기)", ["루브리케이터", "어큐뮬레이터", "오일 쿨러"], "압축공기를 식히면 포화수증기량이 줄어들어 수분이 액체로 응축되므로 드레인 트랩을 통해 배출할 수 있습니다.", 622),
+        makeQ(4, "고빈출 기출", "유압 회로에서 압력 에너지를 축적했다가 비상시 보조 동력으로 사용하거나 맥동·충격을 흡수하는 기기는?", "어큐뮬레이터(Accumulator / 축압기)", ["스트레이너", "오일 쿨러", "리저버"], "어큐뮬레이터는 주로 질소가스를 봉입한 블래더형·피스톤형을 사용하며 맥동 흡수 및 비상 동력원으로 쓰입니다.", 623),
+        makeQ(4, "고빈출 기출", "실린더 행정 끝단에서 피스톤이 커버에 충돌하기 전 배기 유량을 좁혀 부드럽게 감속시키는 장치는?", "쿠션 장치(Cushion)", ["로드 와이퍼", "피니언 기어", "플로트 조인트"], "실린더 양단에 쿠션 니들 밸브를 조절해 관성 부하에 의한 충격과 소음을 줄일 수 있습니다.", 624),
+        makeQ(4, "고빈출 기출", "이론 토출량이 20 cm³/rev인 유압 펌프가 1500 rpm으로 회전하고 체적효율이 90%일 때 실제 토출유량은 몇 L/min인가?", "27 L/min", ["20 L/min", "30 L/min", "33.3 L/min"], "이론 유량 = 20 × 1500 = 30,000 cm³/min = 30 L/min이며, 체적효율 90%를 곱하면 30 × 0.9 = 27 L/min입니다.", 625),
+        makeQ(4, "고빈출 기출", "게이지 압력이 0.6 MPa일 때 절대 압력은 약 몇 MPa인가? (단, 표준 대기압은 약 0.1 MPa)", "0.7 MPa", ["0.5 MPa", "0.6 MPa", "1.6 MPa"], "절대압력 = 게이지압력 + 대기압 = 0.6 + 0.1 = 0.7 MPa입니다.", 626),
+        makeQ(4, "고빈출 기출", "1 bar를 MPa 단위로 올바르게 환산한 값은?", "0.1 MPa", ["0.01 MPa", "1 MPa", "10 MPa"], "1 bar = 10⁵ Pa = 0.1 MPa (약 1 kgf/cm²)입니다.", 627),
+
+        // [자주 출제 3점]
+        makeQ(3, "자주 출제 기출", "5/3-way 방향제어밸브의 중립 위치 중 모든 포트가 차단되어 실린더를 중간 위치에 정지·유지할 수 있는 형식은?", "클로즈드 센터(Closed Center)", ["오픈 센터(Open Center)", "프레셔 센터(Pressure Center)", "탠덤 센터(Tandem Center)"], "클로즈드 센터는 중립 시 A, B, P, R 포트가 모두 차단되어 실린더 위치를 고정합니다(공압은 압축성으로 정밀 고정 한계 있음).", 628),
+        makeQ(3, "자주 출제 기출", "5/3-way 공압 밸브의 중립 위치 중 출력 포트 A와 B가 모두 배기(R, S)에 연결되어 손으로 피스톤을 밀 수 있는 형식은?", "오픈 센터(배기 센터)", ["클로즈드 센터", "프레셔 센터", "체크 센터"], "오픈 센터(ABR 접속형)는 중립 시 실린더 양실의 공기가 빠져 외력으로 피스톤을 자유롭게 움직일 수 있습니다.", 629),
+        makeQ(3, "자주 출제 기출", "용적형 유압 펌프에 해당하지 않는 것은?", "원심 펌프(볼류트 펌프)", ["기어 펌프", "베인 펌프", "피스톤 펌프"], "유압 장치에는 고압 발생이 가능한 용적형 펌프(기어, 베인, 피스톤 펌프)를 사용하며, 원심 펌프는 비용적형입니다.", 630),
+        makeQ(3, "자주 출제 기출", "유압 펌프 중 구조가 가장 간단하고 고장에 강하며 가격이 저렴하여 널리 쓰이는 펌프는?", "외접 기어 펌프", ["액셜 피스톤 펌프", "레이디얼 피스톤 펌프", "가변 용량 베인 펌프"], "기어 펌프는 구조가 튼튼하고 오염에 강하지만 토출량을 바꿀 수 없는 정용량형입니다.", 631),
+        makeQ(3, "자주 출제 기출", "유압 펌프 중 최고 사용 압력이 가장 높고 가변 용량 제어가 용이해 고출력 설비에 쓰이는 펌프는?", "피스톤 펌프(플런저 펌프)", ["기어 펌프", "나사 펌프", "터빈 펌프"], "피스톤 펌프는 체적효율이 가장 높고 20~35 MPa 이상의 초고압 운전과 가변 토출량 제어에 적합합니다.", 632),
+        makeQ(3, "자주 출제 기출", "유압 회로에서 무부하 운전 시 펌프 토출유를 저압으로 탱크에 귀환시켜 동력 손실과 유온 상승을 막는 밸브는?", "언로드 밸브(Unloading Valve)", ["감압 밸브", "카운터밸런스 밸브", "셔틀 밸브"], "언로드 밸브는 설정 압력 도달 시 펌프를 무부하(언로드) 상태로 만들어 에너지를 절약합니다.", 633),
+        makeQ(3, "자주 출제 기출", "단동 실린더의 복귀 방식 중 가장 일반적인 방법은?", "내장된 복귀 스프링의 탄성력 이용", ["양쪽 포트에 교대로 압축공기 공급", "유압 펌프의 역회전", "자석의 인력 이용"], "단동 실린더는 한쪽 포트로만 압축공기를 넣어 전진시키고 배기 시 내장 스프링이나 외력으로 복귀합니다.", 634),
+        makeQ(3, "자주 출제 기출", "가늘고 긴 공압 실린더 피스톤 로드가 압축 하중을 받을 때 옆으로 휘어지는 현상은?", "좌굴(Buckling)", ["공동현상", "서징", "크리프"], "행정이 긴 실린더는 피스톤 로드의 세장비가 커져 좌굴이 발생하기 쉬우므로 최대 허용 행정을 확인해야 합니다.", 635),
+        makeQ(3, "자주 출제 기출", "피드백 로드 없이 마그넷 커플링이나 슬릿 밴드로 피스톤의 직선 운동을 외부 캐리지에 전달하는 실린더는?", "로드리스 실린더(Rodless Cylinder)", ["탠덤 실린더", "다단 실린더", "요동형 액추에이터"], "로드리스 실린더는 로드가 밖으로 돌출되지 않아 설치 공간을 약 절반으로 줄일 수 있어 긴 이송 행정에 유리합니다.", 636),
+        makeQ(3, "자주 출제 기출", "두 개의 피스톤을 직렬로 연결하여 같은 공급 압력과 실린더 지름으로 약 2배의 추력을 얻는 실린더는?", "탠덤 실린더(Tandem Cylinder)", ["단동 실린더", "로드리스 실린더", "다위치 실린더"], "탠덤 실린더는 설치 공간이 좁아 실린더 직경을 키우기 어려울 때 큰 힘을 내기 위해 사용합니다.", 637),
+        makeQ(3, "자주 출제 기출", "단면적이 10 cm²인 배관을 유속 2 m/s로 유체가 흐를 때 체적유량(Q)은 몇 L/min인가?", "120 L/min", ["20 L/min", "60 L/min", "200 L/min"], "Q = A × v = (10 × 10⁻⁴ m²) × 2 m/s = 0.002 m³/s = 2 L/s = 120 L/min입니다.", 638),
+        makeQ(3, "자주 출제 기출", "유압 탱크(리저버) 내부에 흡입관과 귀환관 사이를 가로막는 격벽(배플 플레이트)을 설치하는 이유는?", "귀환유의 기포 분리, 이물질 침전 촉진 및 방열 효과를 높이기 위해", ["작동유의 압력을 10 MPa로 높이기 위해", "탱크 외부로 기름을 넘치게 하기 위해", "펌프 회전 방향을 바꾸기 위해"], "배플 플레이트는 따뜻한 귀환유가 바로 흡입관으로 들어가지 않고 탱크 벽면을 순환하며 식고 기포가 빠지게 합니다.", 639),
+        makeQ(3, "자주 출제 기출", "압축공기 배관 시공 시 메인 관로에서 지관(분기 배관)을 인출하는 올바른 방법은?", "메인 관로의 위쪽(상부)에서 구즈넥 형태로 뽑아 올린다", ["메인 관로의 가장 낮은 바닥면에서 직접 아래로 뽑는다", "배관의 경사를 완전히 수평으로 맞춘다", "드레인 배출구를 절대 설치하지 않는다"], "관로 바닥에는 응축수(드레인)가 흐르므로 지관은 반드시 주배관 위쪽에서 분기해야 기기로 물이 들어가지 않습니다.", 640)
+      ];
+
+      const extraFluid = [
+        [2, "공압 기호에서 삼각형 화살표가 색칠되어 있으면(▲) 유압, 속이 비어 있으면(△) 무엇을 의미하는가?", "공기압(공압)", ["진공 압력", "증기 압력", "냉각수"], "ISO 유·공압 도면 기호에서 속이 빈 삼각형(△)은 공압, 까맣게 채워진 삼각형(▲)은 유압을 나타냅니다."],
+        [2, "복동 실린더를 제어할 때 주로 사용하는 방향제어밸브는?", "5/2-way 또는 4/2-way 방향제어밸브", ["2/2-way 밸브", "3/2-way 밸브", "셔틀 밸브"], "단동 실린더는 3/2-way 밸브, 복동 실린더는 5/2-way 또는 4/2-way 밸브로 제어합니다."],
+        [2, "솔레노이드 밸브 중 코일에 전원이 들어왔을 때 파일럿 밸브를 먼저 열고 그 공기압으로 주밸브를 전환하는 방식은?", "파일럿 작동형 솔레노이드 밸브", ["직동형 솔레노이드 밸브", "수동 레버 밸브", "롤러 레버 밸브"], "파일럿 방식은 작은 전자석 힘으로도 대유량의 주밸브를 전환할 수 있으나 최소 작동 압력이 필요합니다."],
+        [2, "더블 솔레노이드(양솔레노이드) 밸브의 가장 큰 특징은?", "전원이 끊어져도 마지막 전환 위치가 그대로 유지되는 메모리 기능이 있다", ["전원이 끊어지면 스프링 힘으로 즉시 원위치 복귀한다", "항상 한쪽 코일만 계속 통전시켜야 한다", "직류 220V에서만 동작한다"], "양솔레노이드 밸브는 정전 시에도 실린더 위치가 갑자기 바뀌지 않아 안전성이 요구되는 클램프 등에 쓰입니다."],
+        [2, "싱글 솔레노이드(편솔레노이드) 밸브의 복귀 방식은?", "코일 소자 시 내장 스프링 힘에 의해 초기 위치로 자동 복귀", ["반대쪽 코일에 펄스를 인가해 복귀", "수동 버튼을 눌러 복귀", "복귀하지 않고 정지"], "싱글 솔레노이드 밸브는 코일에 전원을 계속 공급해야 전환 상태를 유지합니다."],
+        [2, "압축공기를 사용하여 진공(부압)을 발생시켜 유리판이나 박스를 흡착 이송하는 공압 소자는?", "진공 이젝터(베르누이 원리 응용)", ["루브리케이터", "압력 스위치", "릴리프 밸브"], "진공 이젝터는 노즐을 통과하는 고속 압축공기의 압력 강하(벤투리 효과)를 이용해 진공을 생성합니다."],
+        [2, "공압 윤활기(루브리케이터)를 사용하지 않아도 되는 무급유(Oil-free) 실린더에 잘못하여 급유를 시작했을 때 주의점은?", "공장 출하 시 도포된 초기 그리스가 씻겨 나가므로 이후에는 계속 급유해야 한다", ["즉시 실린더가 폭발한다", "공압 압력이 2배로 상승한다", "아무런 변화가 없다"], "무급유 실린더에 오일 미스트를 한 번 공급하면 초기 그리스가 씻겨 나가므로 이후 지속적으로 급유해야 합니다."],
+        [2, "유압 작동유의 점도가 너무 높을 때 발생하는 문제점으로 옳지 않은 것은?", "내부 누설이 급격히 증가해 압력이 올라가지 않는다", ["관로 마찰 손실과 동력 손실이 커진다", "펌프 흡입 저항 증가로 캐비테이션이 발생하기 쉽다", "저온 기동성이 나빠진다"], "내부 누설 증가는 점도가 너무 '낮을' 때 발생하며, 점도가 너무 높으면 유동 저항과 캐비테이션이 증가합니다."],
+        [2, "유압 작동유의 적정 사용 온도 범위로 가장 알맞은 것은?", "약 40 ~ 60℃", ["0 ~ 10℃", "90 ~ 120℃", "150 ~ 200℃"], "유온이 60~65℃를 넘으면 작동유 산화가 급격히 빨라지고 패킹(실) 수명이 단축됩니다."],
+        [2, "유압 회로에서 펌프 흡입구 측 탱크 내부에 설치하여 비교적 큰 이물질을 거르는 여과기는?", "스트레이너(Strainer)", ["어큐뮬레이터", "오일 쿨러", "드레인 트랩"], "스트레이너는 펌프 흡입측에 설치하는 거친 여과기이며, 정밀 필터는 압력 라인이나 귀환 라인에 설치합니다."],
+        [2, "일정한 각도 범위(예: 90°, 180°, 270°) 내에서 왕복 회전 운동을 하는 공유압 액추에이터는?", "요동형 액추에이터(로터리 액추에이터)", ["직동 실린더", "기어 펌프", "어큐뮬레이터"], "베인형이나 랙-피니언형 요동 액추에이터는 반전 장치나 밸브 개폐 등 제한 각도 회전 운동에 사용됩니다."],
+        [2, "유압 벨브 중 유량 제어와 압력 보상을 동시에 수행하여 부하 압력이 변해도 설정 유량을 일정하게 유지하는 밸브는?", "압력보상형 유량제어밸브", ["단순 교축 밸브", "릴리프 밸브", "셔틀 밸브"], "단순 교축 밸브는 전후 압력차가 변하면 유량이 변하지만, 압력보상형 유량제어밸브는 일정한 속도를 보장합니다."],
+        [2, "공압 실린더 배관에 설치하는 '스피드 컨트롤러'의 내부 구성으로 옳은 것은?", "가변 교축 밸브 + 체크 밸브의 병렬 조합", ["릴리프 밸브 + 감압 밸브", "셔틀 밸브 + 투압 밸브", "필터 + 윤활기"], "스피드 컨트롤러는 한 방향은 자유롭게 통과시키고 반대 방향만 유량을 조절하는 일방향 유량조절밸브입니다."],
+        [2, "공기 압축기(컴프레서)의 공기 탱크(리시버 탱크) 설치 목적이 아닌 것은?", "압축공기의 온도를 200℃ 이상으로 가열하기 위해", ["압축공기의 맥동을 흡수하고 압력 변동을 완화하기 위해", "공기를 저장하여 부하 급증 시 안정적으로 공급하기 위해", "냉각 작용을 통해 응축수를 분리하기 위해"], "공기 탱크는 맥동 완화, 예비 공기 저장, 응축수 분리 역할을 하며 안전밸브와 압력계를 반드시 부착합니다."],
+        [2, "왕복동식 공기 압축기에서 2단 압축(저압단→중간냉각기→고압단)을 하는 주된 이유는?", "압축 일을 줄여 효율을 높이고 토출 공기 온도의 과도한 상승을 막기 위해", ["소음을 크게 키우기 위해", "공기의 밀도를 낮추기 위해", "윤활유를 태우기 위해"], "다단 압축과 중간 냉각(인터쿨러)을 사용하면 등온 압축에 가까워져 소비 동력이 절감됩니다."],
+        [2, "유압 장치에서 서징(Surging) 현상이 발생하는 원인으로 옳은 것은?", "릴리프 밸브 등의 압력 변동과 배관 내 유체 진동이 공진할 때", ["작동유가 완전히 얼어붙었을 때", "전원 주파수가 0Hz일 때", "실린더 쿠션이 너무 부드러울 때"], "서징은 밸브의 개폐 주기와 관로 고유진동수가 일치해 큰 소음과 압력 맥동을 일으키는 현상입니다."],
+        [2, "압력 스위치(Pressure Switch)의 주된 기능은?", "배관 내 유체 압력이 설정값에 도달하면 전기 접점을 개폐하여 신호를 출력", ["유량을 자동으로 증가시킴", "작동유의 수분을 증발시킴", "실린더 스트로크를 기계적으로 제한함"], "압력 스위치는 클램프 완료 확인이나 최소 압력 감시 등에 활용됩니다."],
+        [2, "공압 배관의 응축수(드레인)를 제거하기 위해 주배관에 주어야 하는 기울기(구배)는?", "흐름 방향으로 약 1/100 정도의 하향 구배", ["흐름 반대 방향으로 45° 상향 구배", "완전 수직 배관만 사용", "구배를 전혀 주지 않음"], "배관을 흐름 방향으로 1/100 정도 기울이고 끝단에 드레인 배출구를 두면 응축수가 자연스럽게 모입니다."],
+        [2, "실린더의 패킹(실, Seal) 재료 중 내유성이 뛰어나 유압 및 공압 실린더에 가장 널리 쓰이는 합성고무는?", "니트릴 고무(NBR)", ["천연 고무(NR)", "스티로폼", "일반 면직물"], "NBR은 내유성과 내마모성이 우수하며, 고온 환경에서는 불소고무(FKM, 바이톤)를 사용합니다."],
+        [2, "공압 시스템에서 소음기(사일렌서)를 설치하는 위치는?", "방향제어밸브의 배기 포트(R, S / 3, 5번 포트)", ["에어 필터의 입구 포트", "압력계의 접속구", "실린더 피스톤 로드 끝단"], "압축공기가 대기로 급속 배기될 때 발생하는 큰 배기 소음을 줄이기 위해 배기 포트에 소음기를 장착합니다."],
+        [1, "유압 펌프의 전효율(η)을 구하는 올바른 관계식은? (ηv: 체적효율, ηm: 기계효율)", "η = ηv × ηm", ["η = ηv + ηm", "η = ηv / ηm", "η = ηv - ηm"], "펌프의 전효율은 누설 손실을 반영한 체적효율과 마찰 손실을 반영한 기계효율의 곱입니다."],
+        [1, "기어 펌프에서 맞물리는 이빨 사이에 갇힌 기름이 고압으로 압축되어 소음과 베어링 하중을 유발하는 현상은?", "폐입 현상(Trapping)", ["캐비테이션", "수격 작용", "워터 해머"], "기어 펌프의 폐입 현상을 방지하기 위해 측면 플레이트에 릴리프 홈(도피 홈)을 파서 갇힌 기름을 빼줍니다."],
+        [1, "공기압의 표준 대기압 상태(ANR) 조건으로 옳은 것은?", "온도 20℃, 상대습도 65%, 절대압력 101.3 kPa", ["온도 0℃, 상대습도 0%, 압력 10 MPa", "온도 100℃, 상대습도 100%, 압력 1 MPa", "온도 25℃, 상대습도 50%, 압력 0 Pa"], "공압 기기의 유량 표기 시 표준 기준 공기 상태(ANR)는 20℃, 65%RH, 101.3kPa입니다."],
+        [1, "공압 실린더의 공기 소비량을 줄이기 위한 방법으로 가장 적절한 것은?", "불필요하게 높은 공급 압력을 낮추고 배관 누설을 점검한다", ["실린더 내경을 2배로 키운다", "배관 길이를 최대한 길게 늘린다", "급속배기 밸브를 제거한다"], "필요 추력에 맞는 적정 압력으로 레귤레이터를 설정하면 압축공기 에너지 비용을 크게 절감할 수 있습니다."],
+        [1, "유압 회로에서 압력계의 파손을 방지하기 위해 압력계 앞에 설치하는 보호 밸브는?", "압력계 보호 밸브(게이지 콕)", ["셔틀 밸브", "투압 밸브", "언로드 밸브"], "평상시에는 게이지 콕을 닫아 압력 맥동으로부터 압력계를 보호하고, 압력을 읽을 때만 열어 확인합니다."],
+        [1, "플런저형 실린더의 특징으로 옳은 것은?", "피스톤과 로드의 구분 없이 굵은 플런저 자체가 움직이며 큰 하중을 밀어 올린다", ["양방향 모두 유압으로 구동한다", "공압 저압 전용 소형 실린더이다", "회전 운동만 출력한다"], "플런저 실린더는 유압 프레스나 리프트처럼 한 방향으로 큰 압축 하중을 지지할 때 사용합니다."],
+        [1, "신축 실린더(텔레스코픽 실린더)를 사용하는 주된 목적은?", "수축 시 길이는 짧으면서도 매우 긴 전진 행정을 얻기 위해", ["회전 속도를 10,000rpm으로 높이기 위해", "공기를 진공으로 만들기 위해", "배관 압력을 0으로 만들기 위해"], "덤프트럭이나 고소작업대처럼 설치 공간이 좁고 긴 행정(스트로크)이 필요한 곳에 다단 신축 실린더를 씁니다."],
+        [1, "오일 쿨러(Oil Cooler)를 유압 회로에 설치할 때 가장 적절한 위치는?", "저압인 귀환 라인(리턴 라인) 또는 별도의 순환 냉각 라인", ["최고 압력이 걸리는 펌프 직후 고압 라인", "펌프 흡입관 내부", "실린더 내부"], "오일 쿨러는 내압이 높지 않으므로 압력이 낮은 귀환 라인에 설치하고 바이패스 체크 밸브로 보호합니다."],
+        [1, "공압 기기에서 드레인(응축수)이 많이 발생했을 때 나타나는 악영향이 아닌 것은?", "공압 실린더의 출력 추력이 10배 증가한다", ["밸브 내부의 윤활 그리스가 씻겨 나가 마모·고착된다", "배관과 금속 부품이 부식되어 녹이 발생한다", "겨울철 영하의 온도에서 배관이 동결되어 막힌다"], "수분은 공압 시스템 고장의 최대 원인이므로 애프터쿨러, 에어 드라이어, 필터로 철저히 제거해야 합니다."],
+        [1, "냉동식 에어 드라이어(Air Dryer)의 제습 원리는?", "압축공기를 이슬점(약 2~3℃)까지 냉각시켜 수분을 응축 제거한 뒤 재가열", ["실리카겔 약품으로 화학 반응시킴", "압축공기를 500℃로 가열해 증발시킴", "원심분리기로 산소와 질소를 분리함"], "냉동식 에어 드라이어는 일반 공장 공압 라인에서 압력 이슬점 2~10℃ 수준의 건조 공기를 연속 공급합니다."],
+        [1, "유압 배관에 사용하는 관 이음쇠 중 고압 배관 분해·조립이 쉽고 누유 방지가 확실한 이음쇠는?", "플레어형 이음쇠 및 물림형(바이트형) 관 이음쇠", ["일반 나사식 호스 밴드", "절연 테이프 감기", "종이 개스킷"], "고압 유압 배관에는 강관 끝을 37° 나팔관으로 가공하는 플레어 이음쇠나 슬리브가 관을 물고 들어가는 물림형 이음쇠를 씁니다."],
+        [1, "유압 호스(고무 호스)를 배관할 때 주의해야 할 사항으로 옳지 않은 것은?", "호스가 팽팽하게 당겨지도록 여유 길이 없이 직선으로 팽팽히 연결한다", ["최소 곡률 반경 이상으로 완만하게 구부려 배관한다", "비틀림(꼬임)이 발생하지 않도록 설치한다", "움직이는 실린더 연결부에는 충분한 여유 길이를 준다"], "유압 호스는 가압 시 길이가 약간 수축하거나 팽창하므로 반드시 여유 길이를 두고 꼬이지 않게 배관해야 합니다."],
+        [1, "공기압 베어링(에어 베어링)의 특징으로 옳은 것은?", "마찰이 거의 없어 초정밀·초고속 회전 및 직선 안내가 가능하다", ["큰 충격 하중에 가장 강하다", "윤활유를 대량으로 소비한다", "저속 중장비에 주로 쓰인다"], "에어 베어링은 압축공기 막으로 부상시켜 비접촉 지지하므로 반도체 노광장비나 정밀 측정기에 쓰입니다."],
+        [1, "진공 흡착 패드 선정 시 흡착 물체의 표면 상태에 따른 올바른 선택은?", "평탄한 유리판은 플랫형, 굴곡이 있거나 단차가 있는 물체는 벨로즈(주름)형 패드", ["굴곡진 물체에는 단단한 금속 패드", "구멍 뚫린 스펀지는 소형 플랫 패드 1개", "고온 물체에는 일반 PVC 패드"], "벨로즈(주름)형 진공 패드는 높이 편차를 흡수하고 완충 작용을 하므로 굴곡면이나 얇은 판재 이송에 유리합니다."],
+        [1, "비례제어밸브(Proportional Valve)와 서보밸브(Servo Valve)의 공통된 기능은?", "입력 전기 신호의 크기에 비례하여 유량이나 압력을 연속적으로 제어", ["단순히 ON/OFF 두 가지 상태만 전환", "전원 없이 수동 레버로만 동작", "공기 중의 먼지만 여과"], "비례밸브와 서보밸브는 실린더의 가감속, 다단 속도, 정밀 압력 제어를 연속적으로 수행할 수 있습니다."],
+        [1, "유압 회로에서 실린더의 양쪽 포트를 모두 탱크에 연결하여 외력에 의해 실린더를 자유롭게 움직일 수 있게 하는 상태는?", "플로트(Float) 회로", ["차동 회로", "로킹 회로", "미터아웃 회로"], "플로트 회로는 중립 시 A, B, T 포트가 연결되어 실린더가 외력에 따라 자유롭게 추종할 수 있습니다."],
+        [1, "차동 회로(Differential Circuit)를 구성한 복동 유압 실린더의 특징으로 옳은 것은?", "전진 시 로드측 귀환유를 헤드측 공급유와 합류시켜 전진 속도를 빠르게 한다", ["후진 속도가 10배 빨라진다", "추력이 2배로 증가한다", "전진할 수 없게 된다"], "차동 회로는 펌프 유량을 늘리지 않고도 실린더의 빠른 전진(급속 접근)이 필요할 때 사용합니다."],
+        [1, "압축공기의 압력을 일정하게 유지하는 감압밸브(레귤레이터)에 릴리프 기능이 내장된 '릴리프형 감압밸브'의 장점은?", "2차측 압력이 설정값보다 높아지면 초과 압력을 대기로 자동 배출하여 설정 압력을 유지", ["1차측 압축기를 자동으로 정지시킴", "윤활유를 자동으로 보충함", "배관의 녹을 제거함"], "릴리프형 레귤레이터는 외력에 의해 실린더가 밀려 2차측 압력이 상승해도 초과분을 배기해 압력을 일정하게 지킵니다."],
+        [1, "공압 실린더의 추력을 계산할 때 실제 유효 추력은 이론 추력에 부하율을 곱해 구한다. 고속 운전 시 권장 부하율은 약 얼마인가?", "약 50% 이하 (정지·클램프 시 약 70% 이하)", ["100% 이상", "150%", "5% 이하"], "공압은 압축성 때문에 마찰 저항과 가속력을 고려해 이론 추력의 50~70% 수준으로 여유 있게 실린더 내경을 선정합니다."],
+        [1, "유압 장치의 운전 전 점검 사항으로 가장 적절한 것은?", "유면계로 작동유량 확인, 릴리프 밸브 압력 설정 확인, 공기 빼기 실시", ["릴리프 밸브를 최대로 잠가 압력이 무한대까지 올라가게 한다", "탱크의 작동유를 모두 비운다", "흡입 필터를 제거한다"], "초기 운전 시 회로 내 공기를 빼주지 않으면 이상 소음과 작동 불량이 발생하므로 공기 빼기 운전이 중요합니다."]
+      ];
+
+      extraFluid.forEach((item, i) => {
+        list.push(makeQ(item[0], "핵심 개념·응용", item[1], item[2], item[3], item[4], 700 + i));
+      });
+
+      return list.sort((a, b) => b.freq - a.freq);
+    }
+
+    // 4개 과목 카테고리 배열 (과목당 정확히 100문항 = 총 400문항)
+    const CATEGORIES = [
+      {
+        id: "mech",
+        icon: "⚙️",
+        title: "1과목. 기계요소·제도 및 가공",
+        subtitle: "기어·베어링·나사·KS제도·기하공차·열처리",
+        badgeColor: "bg-blue-50 text-blue-700",
+        questions: buildMechQuestions()
+      },
+      {
+        id: "sensor",
+        icon: "📡",
+        title: "2과목. 센서와 모터",
+        subtitle: "근접·광전·초음파센서·엔코더·서보·스테핑·유도모터",
+        badgeColor: "bg-indigo-50 text-indigo-700",
+        questions: buildSensorQuestions()
+      },
+      {
+        id: "auto",
+        icon: "🤖",
+        title: "3과목. 자동화 일반",
+        subtitle: "PLC·시퀀스·자기유지·인터록·논리게이트·산업용로봇",
+        badgeColor: "bg-violet-50 text-violet-700",
+        questions: buildAutoQuestions()
+      },
+      {
+        id: "fluid",
+        icon: "💨",
+        title: "4과목. 공유압 제어",
+        subtitle: "FRL유닛·릴리프/시퀀스밸브·미터아웃·파스칼·실린더추력",
+        badgeColor: "bg-sky-50 text-sky-700",
+        questions: buildFluidQuestions()
+      }
+    ];
+
+    // ==================== 4. 앱 전역 상태 ====================
+    const state = {
+      studentCode: "",
+      pendingIssuedCode: "",
+      history: {},            // { "mech_0": { catId, index, selected, isCorrect } }
+      batchSize: 5,           // 기본 5문제
+      currentCategory: null,
+      isWrongMode: false,
+      startOffset: 0,
+      activeQuestions: [],    // [{ ...questionObj, catId, origIndex }]
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      roundResults: [],
+      reviewFilter: "all",
+      wrongBookFilter: "all"
+    };
+
+    // ==================== 5. DOM 참조 ====================
+    const screens = {
+      auth: document.getElementById("screen-auth"),
+      home: document.getElementById("screen-home"),
+      quiz: document.getElementById("screen-quiz"),
+      result: document.getElementById("screen-result"),
+      wrongbook: document.getElementById("screen-wrongbook")
+    };
+
+    const els = {
+      toastBanner: document.getElementById("toast-banner"),
+      recentCodesBox: document.getElementById("recent-codes-box"),
+      recentCodesList: document.getElementById("recent-codes-list"),
+      btnIssueCode: document.getElementById("btn-issue-code"),
+      issuedCodeBox: document.getElementById("issued-code-box"),
+      issuedCodeDisplay: document.getElementById("issued-code-display"),
+      btnCopyIssued: document.getElementById("btn-copy-issued"),
+      btnStartWithIssued: document.getElementById("btn-start-with-issued"),
+      inputStudentCode: document.getElementById("input-student-code"),
+      btnLoginCode: document.getElementById("btn-login-code"),
+      authErrorMsg: document.getElementById("auth-error-msg"),
+
+      homeStudentCode: document.getElementById("home-student-code"),
+      btnCopyHomeCode: document.getElementById("btn-copy-home-code"),
+      btnSwitchCode: document.getElementById("btn-switch-code"),
+      homeSolvedSummary: document.getElementById("home-solved-summary"),
+      btnOpenWrongbook: document.getElementById("btn-open-wrongbook"),
+      homeWrongCountBadge: document.getElementById("home-wrong-count-badge"),
+      modeButtons: document.querySelectorAll(".mode-btn"),
+      categoryList: document.getElementById("category-list"),
+
+      btnBackHome: document.getElementById("btn-back-home"),
+      btnFinishEarly: document.getElementById("btn-finish-early"),
+      quizCategoryBadge: document.getElementById("quiz-category-badge"),
+      quizProgressText: document.getElementById("quiz-progress-text"),
+      quizRankText: document.getElementById("quiz-rank-text"),
+      quizProgressBar: document.getElementById("quiz-progress-bar"),
+      questionNumBadge: document.getElementById("question-num-badge"),
+      questionFreqBadge: document.getElementById("question-freq-badge"),
+      questionSource: document.getElementById("question-source"),
+      questionText: document.getElementById("question-text"),
+      choicesContainer: document.getElementById("choices-container"),
+      explanationBox: document.getElementById("explanation-box"),
+      feedbackIcon: document.getElementById("feedback-icon"),
+      feedbackTitle: document.getElementById("feedback-title"),
+      feedbackAnswer: document.getElementById("feedback-answer"),
+      feedbackExplanation: document.getElementById("feedback-explanation"),
+      quizFooter: document.getElementById("quiz-footer"),
+      btnNext: document.getElementById("btn-next"),
+      btnNextLabel: document.getElementById("btn-next-label"),
+
+      resultCategoryBadge: document.getElementById("result-category-badge"),
+      resultStudentCodePill: document.getElementById("result-student-code-pill"),
+      resultRangeText: document.getElementById("result-range-text"),
+      resultScore100: document.getElementById("result-score-100"),
+      resultRawCount: document.getElementById("result-raw-count"),
+      resultPassBadge: document.getElementById("result-pass-badge"),
+      btnNextBatch: document.getElementById("btn-next-batch"),
+      btnRetryRoundWrong: document.getElementById("btn-retry-round-wrong"),
+      btnResultWrongbook: document.getElementById("btn-result-wrongbook"),
+      btnResultHome: document.getElementById("btn-result-home"),
+      btnFilterAll: document.getElementById("btn-filter-all"),
+      btnFilterWrong: document.getElementById("btn-filter-wrong"),
+      resultReviewList: document.getElementById("result-review-list"),
+
+      btnWrongbookHome: document.getElementById("btn-wrongbook-home"),
+      wrongbookCodePill: document.getElementById("wrongbook-code-pill"),
+      wrongbookTabs: document.querySelectorAll(".wb-tab"),
+      btnPracticeWrongbook: document.getElementById("btn-practice-wrongbook"),
+      wrongbookList: document.getElementById("wrongbook-list")
+    };
+
+    // ==================== 6. 유틸리티 함수 ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toastBanner.textContent = msg;
+      els.toastBanner.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toastBanner.classList.add("hidden");
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(`📋 식별부호 '${text}' 복사 완료!`);
+      } catch (e) {
+        showToast(`식별부호: ${text}`);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach((sec) => sec.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function saveHistory() {
+      if (!state.studentCode) return;
+      const all = readAllStorage();
+      all[state.studentCode] = {
+        code: state.studentCode,
+        history: state.history,
+        updatedAt: new Date().toISOString()
+      };
+      writeAllStorage(all);
+      saveLastCode(state.studentCode);
+    }
+
+    // ==================== 7. 개인식별부호 화면 로직 ====================
+    function renderRecentCodes() {
+      const all = readAllStorage();
+      const codes = Object.keys(all);
+      if (codes.length === 0) {
+        els.recentCodesBox.classList.add("hidden");
+        return;
+      }
+      els.recentCodesBox.classList.remove("hidden");
+      els.recentCodesList.innerHTML = "";
+      codes.slice(0, 6).forEach((code) => {
+        const solvedCount = all[code] && all[code].history ? Object.keys(all[code].history).length : 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tap-btn px-3.5 py-2 bg-white hover:bg-indigo-600 hover:text-white text-indigo-800 border border-indigo-300 rounded-xl text-xs font-extrabold shadow-xs transition";
+        btn.textContent = `${code} (${solvedCount}문제)`;
+        btn.addEventListener("click", () => loginWithCode(code));
+        els.recentCodesList.appendChild(btn);
+      });
+    }
+
+    function issueNewCode() {
+      els.authErrorMsg.classList.add("hidden");
+      const all = readAllStorage();
+      let candidate = generateRandomCode();
+      let guard = 0;
+      while (all[candidate] && guard < 20) {
+        candidate = generateRandomCode();
+        guard++;
+      }
+      all[candidate] = {
+        code: candidate,
+        history: {},
+        updatedAt: new Date().toISOString()
+      };
+      writeAllStorage(all);
+      saveLastCode(candidate);
+
+      state.pendingIssuedCode = candidate;
+      els.issuedCodeDisplay.textContent = candidate;
+      els.issuedCodeBox.classList.remove("hidden");
+      renderRecentCodes();
+      showToast(`✨ 새 식별부호 ${candidate} 발급 완료!`);
+    }
+
+    function loginWithCode(raw) {
+      const clean = normalizeCode(raw);
+      if (clean.length < 4) {
+        els.authErrorMsg.textContent = "발급받은 6자리 개인식별부호를 입력해 주세요.";
+        els.authErrorMsg.classList.remove("hidden");
+        return;
+      }
+      const all = readAllStorage();
+      if (!all[clean]) {
+        els.authErrorMsg.textContent = `'${clean}' 부호는 등록되지 않았습니다. 위에서 새 부호를 발급받으세요.`;
+        els.authErrorMsg.classList.remove("hidden");
+        return;
+      }
+      els.authErrorMsg.classList.add("hidden");
+      state.studentCode = clean;
+      state.history = all[clean].history || {};
+      saveLastCode(clean);
+      showToast(`✅ ${clean} 학습 기록을 불러왔습니다!`);
+      renderHome();
+    }
+
+    // ==================== 8. 홈(과목 선택) 화면 로직 ====================
+    function updateModeButtons() {
+      els.modeButtons.forEach((btn) => {
+        const cnt = Number(btn.dataset.count);
+        if (cnt === state.batchSize) {
+          btn.className = "mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-black border-2 border-indigo-600 bg-indigo-600 text-white shadow-xs transition";
+        } else {
+          btn.className = "mode-btn tap-btn py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-300 transition";
+        }
+      });
+    }
+
+    function getAllWrongItems(catFilter = "all") {
+      const items = [];
+      CATEGORIES.forEach((cat) => {
+        if (catFilter !== "all" && cat.id !== catFilter) return;
+        cat.questions.forEach((q, idx) => {
+          const key = `${cat.id}_${idx}`;
+          const rec = state.history[key];
+          if (rec && rec.isCorrect === false) {
+            items.push({
+              ...q,
+              catId: cat.id,
+              catTitle: cat.title,
+              origIndex: idx,
+              userSelected: rec.selected
+            });
+          }
+        });
+      });
+      return items;
+    }
+
+    function renderHome() {
+      els.homeStudentCode.textContent = state.studentCode;
+      updateModeButtons();
+
+      const totalQuestions = CATEGORIES.reduce((sum, c) => sum + c.questions.length, 0);
+      const solvedTotal = Object.keys(state.history).length;
+      const allWrong = getAllWrongItems("all");
+
+      els.homeSolvedSummary.textContent = `${solvedTotal} / ${totalQuestions}문항 완료`;
+      els.homeWrongCountBadge.textContent = allWrong.length;
+
+      els.categoryList.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        let catSolved = 0;
+        let catWrong = 0;
+        let firstUnsolvedIndex = 0;
+        let foundUnsolved = false;
+
+        cat.questions.forEach((_, idx) => {
+          const rec = state.history[`${cat.id}_${idx}`];
+          if (rec) {
+            catSolved++;
+            if (!rec.isCorrect) catWrong++;
+          } else if (!foundUnsolved) {
+            firstUnsolvedIndex = idx;
+            foundUnsolved = true;
+          }
+        });
+
+        const pct = Math.round((catSolved / cat.questions.length) * 100);
+        const startIdx = foundUnsolved ? firstUnsolvedIndex : 0;
+        const endNum = Math.min(startIdx + state.batchSize, cat.questions.length);
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col gap-3";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">
+                ${cat.icon}
+              </div>
+              <div>
+                <h3 class="text-base font-black text-slate-900 leading-snug">${cat.title}</h3>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">${cat.subtitle}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 진행 바 및 오답 수 -->
+          <div>
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+              <span class="text-slate-600">진도율 ${catSolved} / ${cat.questions.length}문제 (${pct}%)</span>
+              ${catWrong > 0 ? `<span class="text-rose-600">오답 ${catWrong}문제</span>` : `<span class="text-emerald-600">오답 0문제</span>`}
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-500 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- 문제 풀이 시작 버튼 -->
+          <div class="flex gap-2 pt-0.5">
+            <button type="button" class="btn-start-cat tap-btn flex-1 py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm rounded-2xl shadow-xs transition">
+              ${startIdx === 0
+                ? `빈출순 ${state.batchSize}문제 풀기 (1~${endNum}번)`
+                : `이어서 풀기 (${startIdx + 1}~${endNum}번)`}
+            </button>
+            ${startIdx > 0 ? `
+              <button type="button" class="btn-restart-cat tap-btn shrink-0 px-3.5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs rounded-2xl transition">
+                1번부터
+              </button>
+            ` : ""}
+          </div>
+        `;
+
+        card.querySelector(".btn-start-cat").addEventListener("click", () => {
+          startQuizSession(cat, startIdx);
+        });
+
+        const restartBtn = card.querySelector(".btn-restart-cat");
+        if (restartBtn) {
+          restartBtn.addEventListener("click", () => {
+            startQuizSession(cat, 0);
+          });
+        }
+
+        els.categoryList.appendChild(card);
+      });
+
+      showScreen("home");
+    }
+
+    // ==================== 9. 퀴즈 풀이 화면 로직 ====================
+    function startQuizSession(category, offset) {
+      state.currentCategory = category;
+      state.isWrongMode = false;
+      state.startOffset = offset;
+
+      const slice = category.questions.slice(offset, offset + state.batchSize);
+      state.activeQuestions = slice.map((q, i) => ({
+        ...q,
+        catId: category.id,
+        origIndex: offset + i
+      }));
+
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answered = false;
+      state.roundResults = [];
+
+      renderQuestion();
+      showScreen("quiz");
+    }
+
+    function startWrongPracticeSession(wrongItems, titleLabel) {
+      if (!wrongItems || wrongItems.length === 0) {
+        showToast("다시 풀 오답 문제가 없습니다!");
+        return;
+      }
+      state.currentCategory = {
+        id: "wrong_mode",
+        icon: "📕",
+        title: titleLabel || "오답 집중 복습",
+        questions: wrongItems
+      };
+      state.isWrongMode = true;
+      state.startOffset = 0;
+      state.activeQuestions = wrongItems.map((item) => ({ ...item }));
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answered = false;
+      state.roundResults = [];
+
+      renderQuestion();
+      showScreen("quiz");
+    }
+
+    function renderQuestion() {
+      const total = state.activeQuestions.length;
+      const q = state.activeQuestions[state.currentIndex];
+      state.answered = false;
+
+      els.quizCategoryBadge.textContent = `${state.currentCategory.icon} ${state.currentCategory.title}`;
+      els.quizProgressText.textContent = `${state.currentIndex + 1} / ${total} 문제`;
+      els.quizRankText.textContent = state.isWrongMode
+        ? `오답 복습 중`
+        : `빈출 순위 ${q.origIndex + 1}번`;
+
+      const progressPct = Math.round(((state.currentIndex + 1) / total) * 100);
+      els.quizProgressBar.style.width = `${progressPct}%`;
+
+      els.questionNumBadge.textContent = `Q${state.currentIndex + 1}`;
+      const freqMeta = FREQ_LABELS[q.freq] || FREQ_LABELS[3];
+      els.questionFreqBadge.textContent = freqMeta.text;
+      els.questionFreqBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg ${freqMeta.cls}`;
+      els.questionSource.textContent = q.source;
+      els.questionText.textContent = q.question;
+
+      // 해설 및 하단 다음 버튼 숨김
+      els.explanationBox.classList.add("hidden");
+      els.quizFooter.classList.add("hidden");
+
+      // 4지선다 보기 버튼 생성
+      const numSymbols = ["①", "②", "③", "④"];
+      els.choicesContainer.innerHTML = "";
+
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn tap-btn w-full p-4 bg-white hover:bg-indigo-50/60 border-2 border-slate-200 rounded-2xl text-left flex items-start gap-3 shadow-xs transition";
+        btn.innerHTML = `
+          <span class="choice-num w-7 h-7 rounded-xl bg-slate-100 text-slate-700 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
+            ${numSymbols[idx]}
+          </span>
+          <span class="text-base font-bold text-slate-800 leading-snug flex-1">${choiceText}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectChoice(idx));
+        els.choicesContainer.appendChild(btn);
+      });
+    }
+
+    function handleSelectChoice(selectedIndex) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.activeQuestions[state.currentIndex];
+      const isCorrect = selectedIndex === q.answer;
+      if (isCorrect) state.score++;
+
+      // 식별부호 로컬 저장소에 풀이 결과 저장
+      const recordKey = `${q.catId}_${q.origIndex}`;
+      const wasWrongBefore = state.history[recordKey] && state.history[recordKey].isCorrect === false;
+
+      state.history[recordKey] = {
+        catId: q.catId,
+        index: q.origIndex,
+        selected: selectedIndex,
+        isCorrect: isCorrect
+      };
+      saveHistory();
+
+      if (state.isWrongMode && isCorrect && wasWrongBefore) {
+        showToast("🎉 오답노트 문제를 해결했습니다!");
+      }
+
+      state.roundResults.push({
+        questionObj: q,
+        selectedIndex,
+        isCorrect
+      });
+
+      // 보기 버튼 색상 업데이트
+      const numSymbols = ["①", "②", "③", "④"];
+      const buttons = els.choicesContainer.querySelectorAll(".choice-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        const badge = btn.querySelector(".choice-num");
+
+        if (idx === q.answer) {
+          btn.className = "choice-btn w-full p-4 bg-emerald-50 border-2 border-emerald-500 rounded-2xl text-left flex items-start gap-3 shadow-xs";
+          badge.className = "choice-num w-7 h-7 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5";
+          badge.textContent = "✓";
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = "choice-btn w-full p-4 bg-rose-50 border-2 border-rose-500 rounded-2xl text-left flex items-start gap-3 shadow-xs";
+          badge.className = "choice-num w-7 h-7 rounded-xl bg-rose-600 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5";
+          badge.textContent = "✕";
+        } else {
+          btn.className = "choice-btn w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-left flex items-start gap-3 opacity-60";
+        }
+      });
+
+      // 즉시 정답 및 해설 박스 표시
+      if (isCorrect) {
+        els.explanationBox.className = "rounded-3xl p-5 border-2 border-emerald-300 bg-emerald-50/90 text-emerald-950 shadow-sm fade-in";
+        els.feedbackIcon.textContent = "⭕";
+        els.feedbackTitle.textContent = "정답입니다!";
+        els.feedbackTitle.className = "text-lg font-black text-emerald-800";
+      } else {
+        els.explanationBox.className = "rounded-3xl p-5 border-2 border-rose-300 bg-rose-50/90 text-rose-950 shadow-sm fade-in";
+        els.feedbackIcon.textContent = "❌";
+        els.feedbackTitle.textContent = "오답입니다! (오답노트 자동 저장)";
+        els.feedbackTitle.className = "text-base sm:text-lg font-black text-rose-800";
+      }
+
+      els.feedbackAnswer.textContent = `정답: ${numSymbols[q.answer]} ${q.choices[q.answer]}`;
+      els.feedbackExplanation.textContent = q.explanation;
+      els.explanationBox.classList.remove("hidden");
+
+      // 하단 다음 버튼 표시
+      const isLast = state.currentIndex >= state.activeQuestions.length - 1;
+      els.btnNextLabel.textContent = isLast ? "최종 점수 확인하기 🏆" : "다음 문제 →";
+      els.quizFooter.classList.remove("hidden");
+
+      setTimeout(() => {
+        els.explanationBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 80);
+    }
+
+    // ==================== 10. 최종 점수 및 결과 화면 로직 ====================
+    function renderResultScreen() {
+      const solvedCount = state.roundResults.length;
+      const totalPlanned = state.activeQuestions.length;
+      const baseDenominator = solvedCount > 0 ? solvedCount : totalPlanned;
+      const score100 = Math.round((state.score / baseDenominator) * 100);
+
+      els.resultCategoryBadge.textContent = `${state.currentCategory.icon} ${state.currentCategory.title}`;
+      els.resultStudentCodePill.textContent = `부호: ${state.studentCode}`;
+
+      const startNum = state.startOffset + 1;
+      const endNum = state.startOffset + solvedCount;
+      els.resultRangeText.textContent = state.isWrongMode
+        ? `오답노트 집중 복습 (${solvedCount}문항 풀이)`
+        : `기출 빈도 순 ${startNum}번 ~ ${endNum}번`;
+
+      els.resultScore100.textContent = score100;
+      els.resultRawCount.textContent = `총 ${baseDenominator}문제 중 ${state.score}문제 정답`;
+
+      if (score100 >= 60) {
+        els.resultPassBadge.textContent = "🎉 필기 합격 기준(60점 이상) 통과!";
+        els.resultPassBadge.className = "inline-block px-4 py-2 rounded-2xl text-sm font-black bg-emerald-100 text-emerald-800";
+      } else {
+        els.resultPassBadge.textContent = "💪 조금만 더 복습해요! (합격 기준 60점)";
+        els.resultPassBadge.className = "inline-block px-4 py-2 rounded-2xl text-sm font-black bg-amber-100 text-amber-800";
+      }
+
+      // 다음 구간 이어 풀기 버튼 표시 여부
+      const nextOffset = state.startOffset + state.batchSize;
+      if (!state.isWrongMode && nextOffset < state.currentCategory.questions.length) {
+        const nextEnd = Math.min(nextOffset + state.batchSize, state.currentCategory.questions.length);
+        els.btnNextBatch.textContent = `➡️ 다음 빈출 구간 이어 풀기 (${nextOffset + 1}번~${nextEnd}번)`;
+        els.btnNextBatch.classList.remove("hidden");
+      } else {
+        els.btnNextBatch.classList.add("hidden");
+      }
+
+      // 방금 틀린 문제 다시 풀기 버튼 표시 여부
+      const roundWrongItems = state.roundResults
+        .filter((r) => !r.isCorrect)
+        .map((r) => r.questionObj);
+
+      if (roundWrongItems.length > 0) {
+        els.btnRetryRoundWrong.textContent = `🔥 방금 틀린 문제만 다시 풀기 (${roundWrongItems.length}문제)`;
+        els.btnRetryRoundWrong.classList.remove("hidden");
+      } else {
+        els.btnRetryRoundWrong.classList.add("hidden");
+      }
+
+      state.reviewFilter = "all";
+      updateReviewFilterUI();
+      renderResultReviewList();
+      showScreen("result");
+    }
+
+    function updateReviewFilterUI() {
+      if (state.reviewFilter === "all") {
+        els.btnFilterAll.className = "px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-800 text-white";
+        els.btnFilterWrong.className = "px-3 py-1 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200";
+      } else {
+        els.btnFilterAll.className = "px-3 py-1 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200";
+        els.btnFilterWrong.className = "px-3 py-1 rounded-xl text-xs font-extrabold bg-rose-600 text-white";
+      }
+    }
+
+    function renderResultReviewList() {
+      const numSymbols = ["①", "②", "③", "④"];
+      const filtered = state.reviewFilter === "wrong"
+        ? state.roundResults.filter((r) => !r.isCorrect)
+        : state.roundResults;
+
+      els.resultReviewList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        els.resultReviewList.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center text-sm font-bold text-slate-500 border border-slate-200">
+            표시할 문항이 없습니다! 👏
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const q = item.questionObj;
+        const card = document.createElement("div");
+        card.className = `bg-white rounded-3xl p-4 border-2 ${item.isCorrect ? "border-emerald-200" : "border-rose-200"} shadow-xs`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black px-2.5 py-1 rounded-lg ${item.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+              ${item.isCorrect ? "⭕ 정답" : "❌ 오답"} · 빈출 ${q.origIndex + 1}번
+            </span>
+            <span class="text-xs font-bold text-slate-400">${q.source}</span>
+          </div>
+          <p class="text-sm font-extrabold text-slate-900 leading-relaxed mb-2.5">${q.question}</p>
+          <div class="text-xs space-y-1 bg-slate-50 p-3 rounded-2xl">
+            <div class="font-bold ${item.isCorrect ? "text-emerald-700" : "text-rose-600"}">
+              내가 고른 답: ${numSymbols[item.selectedIndex]} ${q.choices[item.selectedIndex]}
+            </div>
+            <div class="font-extrabold text-emerald-800">
+              정답: ${numSymbols[q.answer]} ${q.choices[q.answer]}
+            </div>
+            <p class="text-slate-600 pt-1 leading-relaxed">${q.explanation}</p>
+          </div>
+        `;
+        els.resultReviewList.appendChild(card);
+      });
+    }
+
+    // ==================== 11. 오답노트 모아보기 화면 로직 ====================
+    function renderWrongBook() {
+      els.wrongbookCodePill.textContent = state.studentCode;
+
+      els.wrongbookTabs.forEach((tab) => {
+        const cat = tab.dataset.cat;
+        if (cat === state.wrongBookFilter) {
+          tab.className = "wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white";
+        } else {
+          tab.className = "wb-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-600 border border-slate-200";
+        }
+      });
+
+      const wrongItems = getAllWrongItems(state.wrongBookFilter);
+      els.btnPracticeWrongbook.textContent = `🔥 선택한 오답 다시 풀기 (${wrongItems.length}문제)`;
+
+      els.wrongbookList.innerHTML = "";
+      if (wrongItems.length === 0) {
+        els.wrongbookList.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+            <div class="text-4xl mb-2">🎉</div>
+            <div class="text-base font-black text-slate-800">저장된 오답이 없습니다!</div>
+            <p class="text-xs text-slate-500 mt-1">문제를 풀다가 틀리면 이곳에 자동으로 모입니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const numSymbols = ["①", "②", "③", "④"];
+      wrongItems.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-3xl p-4 border border-rose-200 shadow-xs";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg truncate">
+              ${item.catTitle} · ${item.origIndex + 1}번
+            </span>
+            <button type="button" class="btn-clear-one tap-btn shrink-0 text-xs font-bold text-slate-500 hover:text-emerald-700 bg-slate-100 px-2.5 py-1 rounded-lg">
+              ✓ 해결완료
+            </button>
+          </div>
+          <p class="text-sm font-extrabold text-slate-900 leading-relaxed mb-2.5">${item.question}</p>
+          <div class="text-xs space-y-1 bg-rose-50/60 p-3 rounded-2xl">
+            <div class="font-bold text-rose-600">
+              이전 오답: ${numSymbols[item.userSelected]} ${item.choices[item.userSelected]}
+            </div>
+            <div class="font-extrabold text-emerald-800">
+              정답: ${numSymbols[item.answer]} ${item.choices[item.answer]}
+            </div>
+            <p class="text-slate-600 pt-1 leading-relaxed">${item.explanation}</p>
+          </div>
+        `;
+
+        card.querySelector(".btn-clear-one").addEventListener("click", () => {
+          const key = `${item.catId}_${item.origIndex}`;
+          if (state.history[key]) {
+            state.history[key].isCorrect = true;
+            saveHistory();
+            showToast("✅ 오답노트에서 해결 처리되었습니다.");
+            renderWrongBook();
+          }
+        });
+
+        els.wrongbookList.appendChild(card);
+      });
+    }
+
+    // ==================== 12. 이벤트 리스너 연결 ====================
+    els.btnIssueCode.addEventListener("click", issueNewCode);
+    els.btnCopyIssued.addEventListener("click", () => {
+      if (state.pendingIssuedCode) copyTextToClipboard(state.pendingIssuedCode);
+    });
+    els.btnStartWithIssued.addEventListener("click", () => {
+      if (state.pendingIssuedCode) loginWithCode(state.pendingIssuedCode);
+    });
+
+    els.btnLoginCode.addEventListener("click", () => {
+      loginWithCode(els.inputStudentCode.value);
+    });
+    els.inputStudentCode.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loginWithCode(els.inputStudentCode.value);
+    });
+
+    els.btnCopyHomeCode.addEventListener("click", () => {
+      copyTextToClipboard(state.studentCode);
+    });
+    els.btnSwitchCode.addEventListener("click", () => {
+      els.inputStudentCode.value = state.studentCode;
+      els.issuedCodeBox.classList.add("hidden");
+      els.authErrorMsg.classList.add("hidden");
+      renderRecentCodes();
+      showScreen("auth");
+    });
+
+    els.btnOpenWrongbook.addEventListener("click", () => {
+      state.wrongBookFilter = "all";
+      renderWrongBook();
+      showScreen("wrongbook");
+    });
+
+    els.modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.batchSize = Number(btn.dataset.count);
+        renderHome();
+      });
+    });
+
+    els.btnBackHome.addEventListener("click", renderHome);
+    els.btnFinishEarly.addEventListener("click", () => {
+      if (state.roundResults.length === 0) {
+        showToast("최소 1문제 이상 풀어야 결과를 볼 수 있습니다.");
+        return;
+      }
+      renderResultScreen();
+    });
+
+    els.btnNext.addEventListener("click", () => {
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        renderResultScreen();
+      }
+    });
+
+    els.btnNextBatch.addEventListener("click", () => {
+      const nextOffset = state.startOffset + state.batchSize;
+      if (nextOffset < state.currentCategory.questions.length) {
+        startQuizSession(state.currentCategory, nextOffset);
+      }
+    });
+
+    els.btnRetryRoundWrong.addEventListener("click", () => {
+      const wrongList = state.roundResults
+        .filter((r) => !r.isCorrect)
+        .map((r) => r.questionObj);
+      startWrongPracticeSession(wrongList, "방금 틀린 문제 복습");
+    });
+
+    els.btnResultWrongbook.addEventListener("click", () => {
+      state.wrongBookFilter = "all";
+      renderWrongBook();
+      showScreen("wrongbook");
+    });
+
+    els.btnResultHome.addEventListener("click", renderHome);
+
+    els.btnFilterAll.addEventListener("click", () => {
+      state.reviewFilter = "all";
+      updateReviewFilterUI();
+      renderResultReviewList();
+    });
+
+    els.btnFilterWrong.addEventListener("click", () => {
+      state.reviewFilter = "wrong";
+      updateReviewFilterUI();
+      renderResultReviewList();
+    });
+
+    els.btnWrongbookHome.addEventListener("click", renderHome);
+
+    els.wrongbookTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.wrongBookFilter = tab.dataset.cat;
+        renderWrongBook();
+      });
+    });
+
+    els.btnPracticeWrongbook.addEventListener("click", () => {
+      const items = getAllWrongItems(state.wrongBookFilter);
+      startWrongPracticeSession(items, "오답노트 집중 복습");
+    });
+
+    // ==================== 13. 앱 초기화 ====================
+    function initApp() {
+      const last = getLastCode();
+      if (last) {
+        els.inputStudentCode.value = last;
+      }
+      renderRecentCodes();
+      showScreen("auth");
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
